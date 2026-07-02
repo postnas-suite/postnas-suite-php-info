@@ -177,10 +177,12 @@ $cnths=0; // Count Haus-Lagebez.
 $zpaar=false; // Zeilen-Farbwechsel
 while($rowf = pg_fetch_assoc($resf)) {
 	$gmkg=$rowf["bezeichnung"];
-	$flur=str_pad($rowf["flurnummer"], 3, "0", STR_PAD_LEFT);
+	$flurnummerValue = $rowf["flurnummer"] ?? '';
+	$flur=str_pad($flurnummerValue, 3, "0", STR_PAD_LEFT);
 	$fskenn=$rowf["zaehler"]; // Bruchnummer
 	if ($rowf["nenner"] != "") {$fskenn.="/".$rowf["nenner"];}
-	$flae=number_format($rowf["amtlicheflaeche"],0,",",".") . " m&#178;";
+	$amtlicheflaecheValue = $rowf["amtlicheflaeche"] ?? 0;
+	$flae=number_format($amtlicheflaecheValue,0,",",".") . " m&#178;";
 	$lgml=$rowf["lgml"]; // ID von "Lage Mit/Ohne"
 	$ltyp=$rowf["ltyp"]; // mit/ohne HsNr
 

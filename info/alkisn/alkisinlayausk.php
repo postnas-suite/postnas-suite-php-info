@@ -87,14 +87,15 @@ if ($dbg > 0) {
 	}
 }
 if ($row = pg_fetch_assoc($res)) {
-	$gemkname=htmlentities($row["bezeichnung"], ENT_QUOTES, "UTF-8");
+	$bezeichnungValue = $row["bezeichnung"] ?? '';
+	$gemkname = htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8");
 	$gmkgnr=$row["gemarkungsnummer"];
 	$flurnummer=$row["flurnummer"];
 	$flstnummer=$row["zaehler"];
 	$nenner=$row["nenner"];
 	if ($nenner > 0) $flstnummer.="/".$nenner; // BruchNr
-	$flae=$row["amtlicheflaeche"];
-	$flae=number_format($flae,0,",",".") . " m&#178;";
+	$amtlicheflaecheValue = $row["amtlicheflaeche"] ?? 0;
+	$flae=number_format($amtlicheflaecheValue,0,",",".") . " m&#178;";
 	$fsreg=$row["gemeindezugehoerigkeit_regierungsbezirk"]; // Filter Zuständigkeit
 	$fskrs=$row["gemeindezugehoerigkeit_kreis"];
 	$fsgem=$row["gemeindezugehoerigkeit_gemeinde"];
@@ -167,7 +168,8 @@ if (!$res) {
 $j=0;
 $kgmlalt='';
 while($row = pg_fetch_assoc($res)) {
-	$sname=htmlentities($row["bezeichnung"], ENT_QUOTES, "UTF-8"); // Str.-Name
+	$bezeichnungValue = $row["bezeichnung"] ?? '';
+	$sname = htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8"); // Str.-Name
 	if (substr($sname, strlen($sname) -3, 3) === 'weg') { // Versuch fuer korrekten Satzbau
 		$slink=" am ".$sname;
 	} else {
@@ -209,14 +211,16 @@ if (!$res) {
 }
 $kgmlalt='';
 while($row = pg_fetch_assoc($res)) {
-	$sname=htmlentities($row["bezeichnung"], ENT_QUOTES, "UTF-8"); // Str.-Name
+	$bezeichnungValue = $row["bezeichnung"] ?? '';
+	$sname = htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8"); // Str.-Name
 	if (substr($sname, strlen($sname) -3, 3) === 'weg') { // Versuch für korrekten Satzbau
 		$slink=" am ".$sname;
 	} else {
 		$slink=" an der ".$sname;
 	}
 
-	$gewann=htmlentities($row["unverschluesselt"], ENT_QUOTES, "UTF-8");
+	$unverschluesseltValue = $row["unverschluesselt"] ?? '';
+	$gewann = htmlentities($unverschluesseltValue, ENT_QUOTES, "UTF-8");
 	echo "\n\t<tr>";
 	if ($sname != "") { // Typ=Strasse
 		$ico="Lage_an_Strasse.png";

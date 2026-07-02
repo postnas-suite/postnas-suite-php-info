@@ -66,14 +66,15 @@ if (!$res) {
 }
 
 if ($row = pg_fetch_array($res)) {
-	$gemkname=htmlentities($row["bezeichnung"], ENT_QUOTES, "UTF-8");
+	$bezeichnungValue = $row["bezeichnung"] ?? '';
+	$gemkname = htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8");
 	$gmkgnr=$row["gemarkungsnummer"];
 	$flurnummer=$row["flurnummer"];
 	$flstnummer=$row["zaehler"];
 	$nenner=$row["nenner"];
 	if ($nenner > 0) $flstnummer.="/".$nenner; // BruchNr
-	$flae=$row["amtlicheflaeche"];
-	$flae=number_format($flae,0,",",".") . " m&#178;";
+	$flaeValue = $row["amtlicheflaeche"] ?? 0;
+	$flae=number_format($flaeValue,0,",",".") . " m&#178;";
 	$fsreg=$row["gemeindezugehoerigkeit_regierungsbezirk"]; // Filter Zuständigkeit
 	$fskrs=$row["gemeindezugehoerigkeit_kreis"];
 	$fsgem=$row["gemeindezugehoerigkeit_gemeinde"];
@@ -155,7 +156,8 @@ if (!$res) {
 }
 $j=0;
 while($row = pg_fetch_array($res)) {
-	$sname = htmlentities($row["bezeichnung"], ENT_QUOTES, "UTF-8"); // Str.-Name
+	$bezeichnungValue = $row["bezeichnung"] ?? '';
+	$sname = htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8"); // Str.-Name
 	echo "\n<tr>\n\t"
 		."\n\t<td class='lr'>".$sname."&nbsp;".$row["hausnummer"]."</td>"
 		."\n\t<td>\n\t\t<p class='nwlink noprint'>"

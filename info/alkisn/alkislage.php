@@ -279,10 +279,12 @@ if ($ltyp != "p") { // Pseudonummer linkt nur Gebäude
 	$gwflur="";
 	while($rowf = pg_fetch_assoc($resf)) {
 		$gmkg=$rowf["bezeichnung"];
-		$flur=str_pad($rowf["flurnummer"], 3, "0", STR_PAD_LEFT);
+		$flurnummerValue = $rowf["flurnummer"] ?? '';
+		$flur=str_pad($flurnummerValue, 3, "0", STR_PAD_LEFT);
 		$fskenn=$rowf["zaehler"]; // Bruchnummer
 		if ($rowf["nenner"] != "") {$fskenn.="/".$rowf["nenner"];}
-		$flae=number_format($rowf["amtlicheflaeche"],0,",",".") . " m&#178;";
+		$amtlicheflaecheValue = $rowf["amtlicheflaeche"] ?? 0;
+		$flae=number_format($amtlicheflaecheValue,0,",",".") . " m&#178;";
 
 		if ($zpaar) {$trclass='paa';} else {$trclass='unp';}
 		$zpaar=!$zpaar;
@@ -422,9 +424,12 @@ if ($ltyp != "o") { // OhneHsNr linkt nur Flurst.
 	while($row = pg_fetch_assoc($res)) {
 		$ggml=$row["gml_id"];
 		$gfla=$row["flaeche"];
-		$ud=htmlentities($row["ud"], ENT_QUOTES, "UTF-8");
-		$hd=htmlentities($row["hd"], ENT_QUOTES, "UTF-8");
-		$zd=htmlentities($row["zd"], ENT_QUOTES, "UTF-8");
+		$udValue = $row["ud"] ?? '';
+		$hdValue = $row["hd"] ?? '';
+		$zdValue = $row["zd"] ?? '';
+		$ud = htmlentities($udValue, ENT_QUOTES, "UTF-8");
+		$hd = htmlentities($hdValue, ENT_QUOTES, "UTF-8");
+		$zd = htmlentities($zdValue, ENT_QUOTES, "UTF-8");
 		echo "\n<tr>"
 		."\n\t<td>".$row["name"]."</td>"
 		."\n\t<td class='fla'>".$gfla." m&#178;</td>"

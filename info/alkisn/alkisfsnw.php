@@ -153,14 +153,18 @@ if ($dbg > 0) {
 	}
 }
 if ($row = pg_fetch_assoc($res)) {
-	$gemkname=htmlentities($row["bezeichnung"], ENT_QUOTES, "UTF-8");
+	$bezeichnungValue = $row["bezeichnung"] ?? '';
+	$gemkname = htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8");
 	$gmkgnr=$row["gemarkungsnummer"];
 	$bezirk=$row["gemeindezugehoerigkeit_regierungsbezirk"];
-	$rbez=htmlentities($row["rbez"], ENT_QUOTES, "UTF-8");
+	$rbezValue = $row["rbez"] ?? '';
+	$rbez = htmlentities($rbezValue, ENT_QUOTES, "UTF-8");
 	$kreis=$row["gemeindezugehoerigkeit_kreis"];
-	$kbez=htmlentities($row["kbez"], ENT_QUOTES, "UTF-8");
+	$kbezValue = $row["kbez"] ?? '';
+	$kbez = htmlentities($kbezValue, ENT_QUOTES, "UTF-8");
 	$gemeinde=$row["gemeindezugehoerigkeit_gemeinde"];
-	$mbez=htmlentities($row["mbez"], ENT_QUOTES, "UTF-8");
+	$mbezValue = $row["mbez"] ?? '';
+	$mbez = htmlentities($mbezValue, ENT_QUOTES, "UTF-8");
 	$flurnummer=$row["flurnummer"];
 	$zaehler=$row["zaehler"];
 	$nenner=$row["nenner"];
@@ -170,8 +174,8 @@ if ($row = pg_fetch_assoc($res)) {
 	} else {
 		$flstnummer.="/".$nenner;
 	} // BruchNr
-	$fsbuchflae=$row["amtlicheflaeche"]; // amtl. Fl. aus DB-Feld
-	$fsgeomflae=$row["fsgeomflae"]; // aus Geometrie ermittelte Fläche
+	$fsbuchflae = $row["amtlicheflaeche"] ?? 0; // amtl. Fl. aus DB-Feld
+	$fsgeomflae = $row["fsgeomflae"] ?? 0; // aus Geometrie ermittelte Fläche
 	$the_Xfactor = $fsbuchflae / $fsgeomflae; // Multiplikator zur Umrechnung geometrische Abschnittsflächen in Buchfläche
 	$fsbuchflaed=number_format($fsbuchflae,0,",",".") . " m&#178;"; // Display-Format dazu
 	$fsgeomflaed=number_format($fsgeomflae,0,",",".") . " m&#178;";
@@ -264,7 +268,8 @@ if (!$res) {
 	$j=0;
 	$kgmlalt="";
 	while($row = pg_fetch_assoc($res)) {
-		$sname=htmlentities($row["bezeichnung"], ENT_QUOTES, "UTF-8"); // Str.-Name
+		$bezeichnungValue = $row["bezeichnung"] ?? '';
+		$sname = htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8"); // Str.-Name
 		if (substr($sname, strlen($sname) -3, 3) === 'weg') { // Versuch fuer korrekten Satzbau
 			$slink=" am ".$sname;
 		} else {
@@ -317,7 +322,8 @@ if (!$res) {
 while($row = pg_fetch_assoc($res)) {
 	$skey=$row["lage"]; // Strassenschl.
 	$lgml=$row["gml_id"]; // Key der Lage
-	$gewann = htmlentities($row["gewann"], ENT_QUOTES, "UTF-8");
+	$gewannValue = $row["gewann"] ?? '';
+	$gewann = htmlentities($gewannValue, ENT_QUOTES, "UTF-8");
 	if ($gewann != '') {
 		echo "\n<tr>"
 			."\n\t<td class='ll' title='unverschl&uuml;sselte Lagebezeichnung'><img src='ico/Lage_Gewanne.png' width='16' height='16' alt=''> Gewanne:</td>" // 1
@@ -329,7 +335,8 @@ while($row = pg_fetch_assoc($res)) {
 			."\n\t\t</p>\n\t</td>"
 		."\n</tr>";
 	} elseif ($skey > 0) {
-		$sname=htmlentities($row["bezeichnung"], ENT_QUOTES, "UTF-8"); // Str.-Name
+		$bezeichnungValue = $row["bezeichnung"] ?? '';
+		$sname = htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8"); // Str.-Name
 		if (substr($sname, strlen($sname) -3, 3) === 'weg') { // Versuch fuer korrekten Satzbau
 			$slink=" am ".$sname;
 		} else {
@@ -369,7 +376,10 @@ $sql="SELECT trim(both FROM n.nutzsl) AS nutzsl, trim(both FROM n.fl) AS fl, tri
  FROM nutz_21 n JOIN nutz_shl s ON n.nutzsl = s.nutzshl
 WHERE n.flsnr = $1 ORDER BY cast(n.fl AS integer) DESC;";
 // Flurstueckskennzeichen mit Trennzeichen im ALB-Format wie 'llgggg-fff-zzzzz/nnn'
-$fskennzalb=$defland.$gmkgnr."-".str_pad($flurnummer,3,"0",STR_PAD_LEFT)."-".str_pad($zaehler,5,"0",STR_PAD_LEFT)."/".str_pad($nenner,3,"0",STR_PAD_LEFT);
+$flurnummerValue = $flurnummer ?? '';
+$zaehlerValue = $zaehler ?? '';
+$nennerValue = $nenner ?? '';
+$fskennzalb=$defland.$gmkgnr."-".str_pad($flurnummerValue,3,"0",STR_PAD_LEFT)."-".str_pad($zaehlerValue,5,"0",STR_PAD_LEFT)."/".str_pad($nennerValue,3,"0",STR_PAD_LEFT);
 $v = array($fskennzalb);
 $res = pg_prepare($con, "", $sql);
 $res = pg_execute($con, "", $v);
@@ -379,7 +389,7 @@ if (!$res) {
 }
 $j=0;
 while($row = pg_fetch_assoc($res)) {
-	$flae=$row["fl"]; // Buchfläche
+	$flae=$row["fl"] ?? 0; // Buchfläche
 	$nutzsl=$row["nutzsl"]; // Schlüssel
 	$nutzung=$row["nutzung"]; // Bezeichnung aus ALB-Tabelle, "fein"
 	echo "\n<tr>\n\t";
@@ -463,7 +473,7 @@ $j=0;
 if(!empty($res) && pg_num_rows($res) > 0) {
 	while ($row = pg_fetch_assoc($res)) {
 		$nutzungsartk = $row['nutzungsartk']; // Key	-
-		$nutzungsartv = $row['nutzungsartv']; // - Value
+		$nutzungsartv = $row['nutzungsartv'] ?? ''; // - Value
 		if (substr($nutzungsartv, 0, 3) === 'Ack') { // A
 			$kbez1="Bodenzahl";
 			$kbez2="Ackerzahl";
@@ -475,7 +485,8 @@ if(!empty($res) && pg_num_rows($res) > 0) {
 		$absbuchflae = $absflae * $the_Xfactor;
 		$klasflae+=$absbuchflae;
 
-		$boedenzahl=ltrim($row['bodenzahl'], '0');
+		$bodenzahlValue = $row['bodenzahl'] ?? '';
+		$boedenzahl=ltrim($bodenzahlValue, '0');
 		if (is_null($row['ackerzahl'])) {
 			$ackerzahl="";
 			$ertragszahl = 0;	

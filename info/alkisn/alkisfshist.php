@@ -24,7 +24,8 @@ function fzerleg($fs) {
    ll    fff     nnnn
      gggg   zzzzz    __
 */
-	$fst=rtrim($fs,"_");	
+	$fsValue = $fs ?? '';
+	$fst=rtrim($fsValue,"_");
 	$zer=substr ($fst, 2, 4)."-".ltrim(substr($fst, 6, 3), "0")."-<b>".ltrim(substr($fst, 9, 5),"0");
 	$nenn=ltrim(substr($fst, 14), "0");
 	if ($nenn != "") {$zer.="/".$nenn;}
@@ -38,7 +39,8 @@ function vornach($dbarr) {
 	if ($dbarr == "") {
 		echo "(keine)";
 	} else {
-		$stri=trim($dbarr, "{}");
+		$dbarrValue = $dbarr ?? '';
+		$stri=trim($dbarrValue, "{}");
 		$arr = explode(",",$stri);
 		foreach($arr AS $val){
 			echo "Flurst&uuml;ck <a title=' zur Flurst&uuml;ck Historie' href='".selbstverlinkung()."?gkz=".$gkz."&amp;fskennz=".$val.LnkStf()."'>".fzerleg($val)."</a><br>";
@@ -197,7 +199,8 @@ if ($parmtyp != "") { // einer der beiden erlaubten Fälle
 		$flstnummer=$zaehler;
 		if ($nenner > 0) {$flstnummer.="/".$nenner;} // BruchNr
 		$fskenn=$rowu["flurstueckskennzeichen"];
-		$flae=number_format($rowu["amtlicheflaeche"],0,",",".") . " m&#178;";
+		$amtlicheflaecheValue = $rowu["amtlicheflaeche"] ?? 0;
+		$flae=number_format($amtlicheflaecheValue,0,",",".") . " m&#178;";
 		$gemkname= gemkg_name($gmkgnr);
 		$vor=$rowu["vor"];
 		$nach=$rowu["nach"];

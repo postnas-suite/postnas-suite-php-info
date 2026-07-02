@@ -85,13 +85,18 @@ if ($dbg > 0) {
 	}
 }
 if ($row = pg_fetch_assoc($res)) {
-	$vor=htmlentities($row["vorn"], ENT_QUOTES, "UTF-8");
-	$nam=htmlentities($row["nachnameoderfirma"], ENT_QUOTES, "UTF-8");
-	$geb=htmlentities($row["geburts"], ENT_QUOTES, "UTF-8");
+	$vornValue = $row["vorn"] ?? '';
+	$nachnameoderfirmaValue = $row["nachnameoderfirma"] ?? '';
+	$geburtsValue = $row["geburts"] ?? '';
+	$vor = htmlentities($vornValue, ENT_QUOTES, "UTF-8");
+	$nam = htmlentities($nachnameoderfirmaValue, ENT_QUOTES, "UTF-8");
+	$geb = htmlentities($geburtsValue, ENT_QUOTES, "UTF-8");
 	$anrk=$row["anrede"]; // Key
 	$anr=$row["anrv"]; // Value
-	$nbest=htmlentities($row["nbest"], ENT_QUOTES, "UTF-8");
-	$aka=htmlentities($row["aka"], ENT_QUOTES, "UTF-8");
+	$nbestValue = $row["nbest"] ?? '';
+	$akaValue = $row["aka"] ?? '';
+	$nbest = htmlentities($nbestValue, ENT_QUOTES, "UTF-8");
+	$aka = htmlentities($akaValue, ENT_QUOTES, "UTF-8");
 
 	echo "<table>"
 		."\n\t<tr><td class='nhd'>Anrede:</td><td class='nam'>".DsKy($anrk, '* der Anrede-Kennung').$anr."</td></tr>"
@@ -128,11 +133,15 @@ if ($row = pg_fetch_assoc($res)) {
 		if ($multiadress === "j" OR $j === 1) {
 			$gmla=$rowa["gml_id"];
 			$plz=$rowa["plz"];
-			$ort=htmlentities($rowa["ort_post"], ENT_QUOTES, "UTF-8");
-			$str=htmlentities($rowa["strasse"], ENT_QUOTES, "UTF-8");
+			$ortPostValue = $rowa["ort_post"] ?? '';
+			$strasseValue = $rowa["strasse"] ?? '';
+			$ort = htmlentities($ortPostValue, ENT_QUOTES, "UTF-8");
+			$str = htmlentities($strasseValue, ENT_QUOTES, "UTF-8");
 			$hsnr=$rowa["hausnummer"];
-			$land=htmlentities($rowa["bestimmungsland"], ENT_QUOTES, "UTF-8");
-			$anlass=trim($rowa["anlass"], "{}"); // Key
+			$bestimmungslandValue = $rowa["bestimmungsland"] ?? '';
+			$land = htmlentities($bestimmungslandValue, ENT_QUOTES, "UTF-8");
+			$anlassValue = $rowa["anlass"] ?? '';
+			$anlass=trim($anlassValue, "{}"); // Key
 			$anltxt=$rowa["anltxt"]; // Value
 			$datum=$rowa["datum"];
 			echo "<table>\n";

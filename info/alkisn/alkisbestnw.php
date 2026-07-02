@@ -57,12 +57,14 @@ function bnw_bsdaten($gml_h, $ebene) {
 	$und = false; // mehrfaches "Recht an" auf gleicher Ebene
 	while($row= pg_fetch_assoc($resan)) {
 		$gml_bsan=$row["gml_id"];	// id der dien. BS
-		$blatt=ltrim($row["blatt"], "0");		
+		$blattValue = $row["blatt"] ?? '';
+		$blatt=ltrim($blattValue, "0");
 
 		// als Global-Var zur Sub-Function:
 		$bartkey=$row["buchungsart"];	
 		$bart=$row["bart"]; // Buchungsart, entschlüsselt
-		$bartstory=htmlentities($row["dokumentation"], ENT_QUOTES, "UTF-8");
+		$dokumentationValue = $row["dokumentation"] ?? '';
+		$bartstory = htmlentities($dokumentationValue, ENT_QUOTES, "UTF-8");
 		if ($row["zaehler"] == "") {$anteil = "";} 
 		else {$anteil = $row["zaehler"]."/".$row["nenner"];}
 
@@ -114,7 +116,8 @@ function bnw_fsdaten($gml_bs, $mit_buchung_link) {
 		if ($rowf["nenner"] != "") { // Bruch
 			$fskenn.="/".$rowf["nenner"];
 		}
-		$flae=number_format($rowf["amtlicheflaeche"],0,",",".") . " m&#178;";
+		$amtlicheflaecheValue = $rowf["amtlicheflaeche"] ?? 0;
+		$flae=number_format($amtlicheflaecheValue,0,",",".") . " m&#178;";
 
 		echo "\n<tr class='".$trclass."'>"; // eine Zeile je Flurstueck
 		
@@ -179,7 +182,8 @@ function bnw_bszeile_d($bezkey, $beznam, $blatt, $blattartkey, $blattart, $lfdnr
 	."\n\t<td class='dien'>".$anteil."</td>";
 
 	// Sp.4 GB-Bezirk
-	echo "\n\t<td class='dien' title='Grundbuch-Bezirk'>".DsKy($bezkey, 'Grundbuch-Bezirk-*').htmlentities($beznam, ENT_QUOTES, "UTF-8")."</td>"
+	$beznamValue = $beznam ?? '';
+	echo "\n\t<td class='dien' title='Grundbuch-Bezirk'>".DsKy($bezkey, 'Grundbuch-Bezirk-*').htmlentities($beznamValue, ENT_QUOTES, "UTF-8")."</td>"
 	."\n\t<td class='dien' title='".$blattart."'>".$blatt."</td>"
 	."\n\t<td class='dien' title='Bestandsverzeichnis-Nummer'>".$bvnr."</td>"
 	."\n\t<td class='dien'></td>"; 
@@ -283,7 +287,12 @@ if ($zeianz == 0){
 if ($row = pg_fetch_assoc($res)) {
 	$blattkey=$row["blattart"];
 	$blattart=$row["blattartv"];
-	$blatt=ltrim($row["blatt"], "0");
+	$blattValue = $row["blatt"] ?? '';
+	$blatt=ltrim($blattValue, "0");
+
+	$blattartdValue = $row["blattartd"] ?? '';
+	$bezeichnungValue = $row["bezeichnung"] ?? '';
+	$beznamValue = $row["beznam"] ?? '';
 
 	echo "<p class='balken gbkennz'>ALKIS Bestand ".$row["bezirk"]." - ".$blatt."&nbsp;</p>"; // Balken
 	echo "\n<h2>Grundbuch</h2>";
@@ -298,10 +307,10 @@ if ($row = pg_fetch_assoc($res)) {
 			echo "\n\t\t\t<tr>"
 				."\n\t\t\t\t<td class='head'>".DsKy($row["stellenart"], 'Stellenart-*').$row["stellev"]."</td>"
 				."\n\t\t\t\t<td class='head'>Bezirk</td>"
-				."\n\t\t\t\t<td class='head' title='".htmlentities($row["blattartd"], ENT_QUOTES, "UTF-8")."'>".DsKy($blattkey, 'Blattart-*').$blattart."</td>"
+				."\n\t\t\t\t<td class='head' title='".htmlentities($blattartdValue, ENT_QUOTES, "UTF-8")."'>".DsKy($blattkey, 'Blattart-*').$blattart."</td>"
 			."\n\t\t\t</tr>\n\t\t\t<tr>"
-				."\n\t\t\t\t<td title='Amtsgerichtsbezirk'>".DsKy($row["stelle"], 'Stelle-*').htmlentities($row["bezeichnung"], ENT_QUOTES, "UTF-8")."</td>"
-				."\n\t\t\t\t<td title='Grundbuchbezirk'>".DsKy($row["bezirk"], 'Grundbuchbezirk-*').htmlentities($row["beznam"], ENT_QUOTES, "UTF-8")."</td>"
+				."\n\t\t\t\t<td title='Amtsgerichtsbezirk'>".DsKy($row["stelle"], 'Stelle-*').htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8")."</td>"
+				."\n\t\t\t\t<td title='Grundbuchbezirk'>".DsKy($row["bezirk"], 'Grundbuchbezirk-*').htmlentities($beznamValue, ENT_QUOTES, "UTF-8")."</td>"
 				."\n\t\t\t\t<td title='Grundbuch-Blatt'><span class='wichtig'>".$blatt."</span></td>"
 			."\n\t\t\t</tr>"
 		."\n\t\t\t</table>"
@@ -407,7 +416,8 @@ while($row = pg_fetch_assoc($res)) { // Loop Buchungsstellen der 1. Ebene (herrs
 	$lfdnr=$row["lfd"];
 	$bartkey=$row["buchungsart"]; // Key
 	$bart=$row["bart"]; // BuchungsART Text dazu
-	$bartstory=htmlentities($row["dokumentation"], ENT_QUOTES, "UTF-8"); // .. für Anzeige aufbereitet	
+	$dokumentationValue = $row["dokumentation"] ?? '';
+	$bartstory=htmlentities($dokumentationValue, ENT_QUOTES, "UTF-8"); // .. für Anzeige aufbereitet
 	if ($row["zaehler"] == "") {$anteil = "";} 
 	else {$anteil = $row["zaehler"]."/".$row["nenner"];}
 	if ($zpaar) {$trclass='paa';} else {$trclass='unp';} // Farbwechsel je Buchung auf Ebene 1
@@ -482,31 +492,36 @@ while($rowb = pg_fetch_assoc($resb)) {
 		."\n\t<td class='head nwlink noprint'>Weitere Auskunft</td>\n</tr>";
 	}
 
-	$anlfdnr=$rowb["anlfdnr"];	// an BVNR
-	$anlfdnr0=str_pad($anlfdnr, 4, "0", STR_PAD_LEFT); // mit führ.0
+	$anlfdnrValue = $rowb["anlfdnr"] ?? ''; // an BVNR
+	$anlfdnr0=str_pad($anlfdnrValue, 4, "0", STR_PAD_LEFT); // mit führ.0
 	$gml_b=$rowb["gml_id"];		// id des ber. Blattes
 	$gml_s=$rowb["gml_s"];		// id der ber. B-Stelle
 	$blart=$rowb["blattart"];
 
 	$buch=$rowb["buchungsart"];	// Buchungsart Stelle berechtigt
 	$bart=$rowb["bart"];		// BA entschl.
-	$lfdnr=$rowb["lfdnr"];		// BVNR ber.
-	$blatt=ltrim($rowb["blatt"], "0");
-	$bvnr=str_pad($lfdnr, 4, "0", STR_PAD_LEFT);
+	$rowbBlattValue  = $rowb["blatt"] ?? '';
+	$blatt=ltrim($rowbBlattValue , "0");
+	$lfdnrValue = $rowb["lfdnr"] ?? ''; // BVNR ber.
+	$bvnr=str_pad($lfdnrValue, 4, "0", STR_PAD_LEFT);
 
 	if ($zpaar) {$trclass='paa';} else {$trclass='unp';} // Farbwechsel je Zeile = Grundstück
 	$zpaar=!$zpaar;
 
+	$stellevValue = $rowb["stellev"] ?? '';
+	$rowbBezeichnungValue = $rowb["bezeichnung"] ?? '';
+	$rowbBeznamValue = $rowb["beznam"] ?? '';
+	$rowbBartdValue = $rowb["bartd"] ?? '';
 	echo "\n<tr class='".$trclass."'>"; // Der Teil "berechtigte Grundbücher" ist nach BVNR sortiert wie oberer Teil "Flurstücke"
 		echo "\n\t<td><span class='wichtig'>".$anlfdnr0."</span></td>"
 		."\n\t<td>"; // Amtsgericht,Grundbuchamt
-			echo htmlentities($rowb["stellev"], ENT_QUOTES, "UTF-8")." ";
-			echo DsKy($rowb["stelle"], 'Stelle-*').htmlentities($rowb["bezeichnung"], ENT_QUOTES, "UTF-8")
+			echo htmlentities($stellevValue, ENT_QUOTES, "UTF-8")." ";
+			echo DsKy($rowb["stelle"], 'Stelle-*').htmlentities($rowbBezeichnungValue, ENT_QUOTES, "UTF-8")
 		."</td>"
-		."\n\t<td>".DsKy($rowb["bezirk"], 'Grundbuch-Bezirk-*').htmlentities($rowb["beznam"], ENT_QUOTES, "UTF-8")."</td>"
+		."\n\t<td>".DsKy($rowb["bezirk"], 'Grundbuch-Bezirk-*').htmlentities($rowbBeznamValue, ENT_QUOTES, "UTF-8")."</td>"
 		."\n\t<td><span class='wichtig'>".$blatt."</span></td>"
 		."\n\t<td>".$bvnr."</td>"
-		."\n\t<td title='".htmlentities($rowb["bartd"], ENT_QUOTES, "UTF-8")."'>".DsKy($buch, 'Buchungsart-*').$bart."</td>"
+		."\n\t<td title='".htmlentities($rowbBartdValue, ENT_QUOTES, "UTF-8")."'>".DsKy($buch, 'Buchungsart-*').$bart."</td>"
 		."\n\t<td>"
 			."\n\t\t<p class='nwlink noprint'>";
 			// Bestand

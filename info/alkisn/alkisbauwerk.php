@@ -71,11 +71,13 @@ function bw_gz_lage($gmlgz) {
 			}
 			$ltyp=$rowgz["ltyp"];
 			$skey=$rowgz["lage"];
-			$snam=htmlentities($rowgz["bezeichnung"], ENT_QUOTES, "UTF-8");
+			$bezeichnungValue = $rowgz["bezeichnung"] ?? '';
+			$snam = htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8");
 			$hsnr=$rowgz["hausnummer"];
 			$hlfd=$rowgz["laufendenummer"];
 			$gmllag=$rowgz["lgml"];
-			$gemeinde=htmlentities($rowgz["gemeinde"], ENT_QUOTES, "UTF-8");
+			$gemeindeValue = $rowgz["gemeinde"] ?? '';
+			$gemeinde = htmlentities($gemeindeValue, ENT_QUOTES, "UTF-8");
 			if ($ltyp === "p") {
 				$lagetitl="Nebengeb&auml;ude Nr. ".$hlfd;
 				$lagetxt=$snam." ".$hsnr." (".$hlfd."), ".$gemeinde;
@@ -476,15 +478,19 @@ if (!$resb) {
 		."\n</tr>";
 
 		if (isset($rowb["bauwerksfunktion"])) { // nicht immer vorhanden
-			tab_zeile('Bauwerksfunktion', $rowb["bauwerksfunktion"], htmlentities($rowb["beschreibung"], ENT_QUOTES, "UTF-8"), '', htmlentities($rowb["dokumentation"], ENT_QUOTES, "UTF-8"));
+			$beschreibungValue = $rowb["beschreibung"] ?? '';
+			$dokumentationValue = $rowb["dokumentation"] ?? '';
+			tab_zeile('Bauwerksfunktion', $rowb["bauwerksfunktion"], htmlentities($beschreibungValue, ENT_QUOTES, "UTF-8"), '', htmlentities($dokumentationValue, ENT_QUOTES, "UTF-8"));
 		}
 
 		if (isset($rowb["name"])) {
-			tab_zeile('Name', '', htmlentities($rowb["name"], ENT_QUOTES, "UTF-8"), '', '');
+			$nameValue = $rowb["name"] ?? '';
+			tab_zeile('Name', '', htmlentities($nameValue, ENT_QUOTES, "UTF-8"), '', '');
 		}
 
 		if (isset($rowb["statement"])) {
-			tab_zeile('Statement', '', htmlentities($rowb["statement"], ENT_QUOTES, "UTF-8"), '', '');
+			$statementValue = $rowb["statement"] ?? '';
+			tab_zeile('Statement', '', htmlentities($statementValue, ENT_QUOTES, "UTF-8"), '', '');
 		}
 
 		// G e o m e t r i e  und Fläche
@@ -540,16 +546,10 @@ if ($sqlk != '') {
 			echo "\n<p class='err'>Fehler! Kein Treffer f&uuml;r gml_id=".$gmlid."</p>";
 		} else {
 		// Treffer
-			if (is_null($rowk["beschreibung"])) {
-				$bes="";
-			} else {
-				$bes=htmlentities($rowk["beschreibung"], ENT_QUOTES, "UTF-8");
-			}
-			if (is_null($rowk["dokumentation"])) {
-				$dok="";
-			} else {
-				$dok=htmlentities($rowk["dokumentation"], ENT_QUOTES, "UTF-8");
-			}
+			$beschreibungValue = $rowk["beschreibung"] ?? '';
+			$bes = htmlentities($beschreibungValue, ENT_QUOTES, "UTF-8");
+			$dokumentationValue = $rowk["dokumentation"] ?? '';
+			$dok = htmlentities($dokumentationValue, ENT_QUOTES, "UTF-8");
 			switch ($btyp) {  // individuell je Typ
 			case $btyp_verkehr: // 1
 				tab_zeile('Zustand', $rowk["zustand"], $bes, '', $dok);
@@ -559,16 +559,10 @@ if ($sqlk != '') {
 			break;
 			case $btyp_sonst: // 3
 				tab_zeile('Funktion', $rowk["funktion"], $bes, '', $dok);
-				if (is_null($rowk["hmbeschr"])) {
-					$hmbeschr="";
-				} else {
-					$hmbeschr=htmlentities($rowk["hmbeschr"], ENT_QUOTES, "UTF-8");
-				}
-				if (is_null($rowk["hmdoku"])) {
-					$hmdoku="";
-				} else {
-					$hmdoku=htmlentities($rowk["hmdoku"], ENT_QUOTES, "UTF-8");
-				}
+				$hmbeschrValue = $rowk["hmbeschr"] ?? '';
+				$hmbeschr = htmlentities($hmbeschrValue, ENT_QUOTES, "UTF-8");
+				$hmdokuValue = $rowk["hmdoku"] ?? '';
+				$hmdoku = htmlentities($hmdokuValue, ENT_QUOTES, "UTF-8");
 				tab_zeile('Hydrologisches Merkmal', $rowk["hydrologischesmerkmal"], $hmbeschr, '', $hmdoku);
 			break;
 			case $btyp_indu: // 4
@@ -585,14 +579,18 @@ if ($sqlk != '') {
 			break;
 			case $btyp_vorrat: // 9
 				tab_zeile('Lage zur Erdoberfl&auml;che', $rowk["lagezurerdoberflaeche"], $bes, '', $dok);
-				tab_zeile('Speicherinhalt', $rowk["speicherinhalt"], htmlentities($rowk["spbes"], ENT_QUOTES, "UTF-8"), '', htmlentities($rowk["spdok"], ENT_QUOTES, "UTF-8"));
+				$spbesValue = $rowk["spbes"] ?? '';
+				$spdokValue = $rowk["spdok"] ?? '';
+				tab_zeile('Speicherinhalt', $rowk["speicherinhalt"], htmlentities($spbesValue, ENT_QUOTES, "UTF-8"), '', htmlentities($spdokValue, ENT_QUOTES, "UTF-8"));
 			break;
 			case $btyp_hist: // 10
 				tab_zeile('Arch&auml;ologischer Typ', $rowk["archaeologischertyp"], $bes, '', $dok);
 			break;
 			case $btyp_heil: // 11
 				tab_zeile('Art', $rowk["art"], $bes, '', $dok);
-				tab_zeile('Hydrologisches Merkmal', $rowk["hydrologischesmerkmal"], htmlentities($rowk["hmbes"], ENT_QUOTES, "UTF-8"), '', htmlentities($rowk["hmdok"], ENT_QUOTES, "UTF-8"));
+				$hmbesValue = $rowk["hmbes"] ?? '';
+				$hmdokValue = $rowk["hmdok"] ?? '';
+				tab_zeile('Hydrologisches Merkmal', $rowk["hydrologischesmerkmal"], htmlentities($hmbesValue, ENT_QUOTES, "UTF-8"), '', htmlentities($hmdokValue, ENT_QUOTES, "UTF-8"));
 			break;
 			case $btyp_oeff: // 12
 				tab_zeile('Art', $rowk["art"], $bes, '', $dok);

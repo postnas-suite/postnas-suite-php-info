@@ -160,7 +160,8 @@ $wgf=$rowg["wgf"];			// Array-> kommagetr. Liste
 $daf=$rowg["dachform"];		// Key
 $dach=$rowg["bdach"];		// Value
 
-$hho=trim($rowg["hoehe"], '{}');	// Höhe des Gebäudes; Array, Typ double precision[]
+$hoeheValue = $rowg["hoehe"] ?? '';
+$hho=trim($hoeheValue, '{}');	// Höhe des Gebäudes; Array, Typ double precision[]
 $gfl=$rowg["geschossflaeche"];
 $grf=$rowg["grundflaeche"];
 $ura=$rowg["umbauterraum"];
@@ -210,7 +211,8 @@ while($rowl = pg_fetch_assoc($resl)) { // LOOP: Lagezeilen
 	$zhsnr++;
 	$ltyp=$rowl["ltyp"]; // Lagezeilen-Typ
 	$skey=$rowl["lage"]; // Str.-Schluessel
-	$snam=htmlentities($rowl["bezeichnung"], ENT_QUOTES, "UTF-8"); // -Name
+	$bezeichnungValue = $rowl["bezeichnung"] ?? '';
+	$snam = htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8"); // -Name
 	$hsnr=$rowl["hausnummer"];
 	$hlfd=$rowl["laufendenummer"];
 	$gemeinde=$rowl["gemeinde"];
@@ -330,7 +332,9 @@ if ($wgf != "" OR $allefelder) { // ... ist ein Array
 		$zw=0;
 		while($roww = pg_fetch_assoc($resw)) { // LOOP Funktion
 			if ($zw > 0) {echo "<br>";}
-			echo DsKy($roww["wert"], 'Geb&auml;udefunktionen-*')."<span title='".$roww["dokumentation"]."'>".$roww["beschreibung"]."</span>";
+			$rowwDokumentationValue = $roww["dokumentation"] ?? '';
+            $rowwBeschreibungValue = $roww["beschreibung"] ?? '';
+			echo DsKy($roww["wert"], 'Geb&auml;udefunktionen-*')."<span title='".$rowwDokumentationValue."'>".$rowwBeschreibungValue."</span>";
 			$zw++;
 	   }
 	   pg_free_result($resw);
@@ -447,7 +451,7 @@ while($rowe = pg_fetch_assoc($rese)) { // Schleife weil array-Feld, meist aber l
 echo "\n</table>";
 pg_free_result($rese);
 
-$gfla=$rowg["gebflae"]; // bei Flurstck. gebraucht
+$gfla = $rowg["gebflae"] ?? 0; // bei Flurstck. gebraucht
 pg_free_result($resg);
 
 echo "\n\n<h3><img src='ico/Flurstueck.png' width='16' height='16' alt=''> Flurst&uuml;cke</h3>"
@@ -481,7 +485,7 @@ echo "\n<hr>\n<table class='geb'>"
 while($rowf = pg_fetch_assoc($resf)) {
 	$fgml=$rowf["gml_id"];
 	$drin=$rowf["drin"];
-	$schni=$rowf["schnittflae"];
+	$schni = $rowf["schnittflae"] ?? 0;
 	$flur= $rowf["flurnummer"];
 	$fskenn=$rowf["zaehler"];
 	if ($rowf["nenner"] != "") { $fskenn.="/".$rowf["nenner"];}

@@ -108,7 +108,8 @@ function Back2theRoots($gmlid) {
 			."\n\t<td>\n\t\t<p class='nwlink noprint'>";
 			while($row=pg_fetch_assoc($res)) {
 				$gml_d=$row["gml_id"];
-				$bvnr=ltrim($row["laufendenummer"], '0');
+				$laufendenummerValue = $row["laufendenummer"] ?? '';
+				$bvnr=ltrim($laufendenummerValue, '0');
 				echo "\n\t\t\t<a href='alkisgsnw.php?gkz=".$gkz."&amp;gmlid=".$gml_d.LnkStf()
 				."' title='Grundst&uuml;cksnachweis'>Buchung ".$bvnr
 				." <img src='ico/Grundstueck_Link.png' width='16' height='16' alt=''></a><br>";
@@ -221,7 +222,8 @@ if ($gerooted) { // // Buchungsart (aufgeteiltes) Grundstück (nicht Recht an ..
 		$flur= $rowfs["flurnummer"];
 		$fskenn=$rowfs["zaehler"];
 		if ($rowfs["nenner"] != "") {$fskenn.="/".$rowfs["nenner"];}
-		$flae=number_format($rowfs["amtlicheflaeche"],0,",",".") . " m&#178;";
+		$amtlicheflaecheValue = $rowfs["amtlicheflaeche"] ?? 0;
+		$flae=number_format($amtlicheflaecheValue,0,",",".") . " m&#178;";
 
 		if ($zpaar) {$trclass='paa';} else {$trclass='unp';} // Farbwechsel
 		$zpaar=!$zpaar;

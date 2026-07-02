@@ -107,7 +107,8 @@ if ($row = pg_fetch_assoc($res)) {
 		}
 		echo "\n<tr>"
 			."\n\t<td class='li'>Fl&auml;che:</td>";
-			$flae=number_format($row["flae"],0,",",".")." m&#178;";
+			$flaeValue = $row["flae"] ?? 0;
+			$flae=number_format($flaeValue,0,",",".")." m&#178;";
 			echo "\n\t<td>".$flae."</td>"
 		."\n</tr>"
 	."\n</table>";
