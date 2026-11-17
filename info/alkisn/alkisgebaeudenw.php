@@ -102,7 +102,7 @@ $erlaubnis = darf_ich(); if ($erlaubnis === 0) { die('<p class="stop1">Abbruch</
 $dbg=$debug;
 if ($nodebug === "j") {$dbg=0;} 
 $con = pg_connect($dbconn." options='--application_name=ALKIS-Auskunft_alkisgebaeudenw.php'");
-if (!$con) echo "\n<p class='err'>Fehler beim Verbinden der DB</p>";
+if (!$con) {echo "\n<p class='err'>Fehler beim Verbinden der DB</p>"; die('<p class="stop1">Abbruch</p></body>');}
 
 // Flurstück
 $sqlf ="SELECT f.flurnummer, f.zaehler, f.nenner, f.amtlicheflaeche, g.gemarkungsnummer, g.bezeichnung 
@@ -114,7 +114,8 @@ $resf=pg_execute($con, "", $v);
 if (!$resf) {
 	echo "\n<p class='err'>Fehler bei Flurst&uuml;cksdaten.</p>";
 	if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".str_replace("$1","'".$gmlid."'",$sqlf)."'</p>";}
-	if ($dbg > 1) {echo "<p class='dbg'>Fehler:".pg_result_error($resf)."</p>";}
+	if ($dbg > 1) {echo "<p class='dbg'>Fehler:".pg_last_error($con)."</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 
 if ($dbg > 0) {
@@ -193,7 +194,8 @@ $resg=pg_execute($con, "", $v);
 if (!$resg) {
 	echo "\n<p class='err'>Fehler bei Geb&auml;ude-Verschneidung.</p>";
 	if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".str_replace("$1","'".$gmlid."'",$sqlg)."'</p>";}
-	if ($dbg > 1) {echo "<p class='dbg'>Fehler:".pg_result_error($resg)."</p>";}
+	if ($dbg > 1) {echo "<p class='dbg'>Fehler:".pg_last_error($con)."</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 $gebnr=0;
 $gebflsum=0;
@@ -279,7 +281,8 @@ while($rowg = pg_fetch_assoc($resg)) {
 		if (!$resl) {
 			echo "\n<p class='err'>Fehler bei Lage mit HsNr.</p>";
 			if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".str_replace("$1","'".$gmlid."'",$sqll)."'</p>";}
-			if ($dbg > 1) {echo "<p class='dbg'>Fehler:".pg_result_error($resl)."</p>";}
+			if ($dbg > 1) {echo "<p class='dbg'>Fehler:".pg_last_error($con)."</p>";}
+			die('<p class="stop1">Abbruch</p></body>');
 		}
 		while($rowl = pg_fetch_assoc($resl)) { // LOOP: Lagezeilen
 			$ltyp=$rowl["ltyp"]; // Lagezeilen-Typ
@@ -461,7 +464,7 @@ $gwbwtyp=0; // Gruppen-Wechsel Bauwerks-Typ
 if (!$resb) {
 	echo "\n<p class='err'>Fehler bei Bauwerke-Verschneidung.</p>";
 	if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".str_replace("$1","'".$gmlid."'",$sqlb)."</p>";}
-	if ($dbg > 1) {echo "<p class='dbg'>Fehler:".pg_result_error($resb)."</p>";}
+	if ($dbg > 1) {echo "<p class='dbg'>Fehler:".pg_last_error($con)."</p>";}
 } else {
 	while($rowb = pg_fetch_assoc($resb)) {
 		$baunr++;

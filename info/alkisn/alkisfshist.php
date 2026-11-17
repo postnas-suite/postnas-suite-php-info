@@ -56,7 +56,7 @@ function gemkg_name($gkey) {
 	$v=array($gkey);
 	$res=pg_prepare($con, "", $sql);
 	$res=pg_execute($con, "", $v);
-	if (!$res) {echo "\n<p class='err'>Fehler bei Gemarkung.</p>";}
+	if (!$res) {echo "\n<p class='err'>Fehler bei Gemarkung.</p>"; return "";}
 	$gmkg="";
 	$zeianz=pg_num_rows($res);
 	if ($zeianz > 1){
@@ -88,6 +88,7 @@ function such_vor_arr($fsk) {
 	if (!$resv) {
 		echo "\n<p class='err'>Fehler bei Vorg&auml;nger-FS.</p>";
 		if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".str_replace("$1", "'".$fsk."'", $sqlv)."</p>";}
+		return;
 	}
 	$zv=0;
 	while($rowv = pg_fetch_assoc($resv)) {
@@ -152,7 +153,7 @@ $dbg=$debug;
 if ($nodebug === "j") {$dbg=0;} 
 
 $con = pg_connect($dbconn." options='--application_name=ALKIS-Auskunft_alkisfshist.php'");
-if (!$con) echo "\n<p class='err'>Fehler beim Verbinden der DB</p>";
+if (!$con) {echo "\n<p class='err'>Fehler beim Verbinden der DB</p>"; die('<p class="stop1">Abbruch</p></body>');}
 
 // Such-Parameter bekommen? Welche?
 if ($gmlid != "") { // Ja, die GML wurde uebergeben
@@ -190,6 +191,7 @@ if ($parmtyp != "") { // einer der beiden erlaubten Fälle
 
 	$resu = pg_prepare($con, "", $sqlu);
 	$resu = pg_execute($con, "", $v);
+	if (!$resu) {echo "\n<p class='err'>Fehler bei Flurst&uuml;cksdaten.</p>"; die('<p class="stop1">Abbruch</p></body>');}
 	if ($rowu = pg_fetch_assoc($resu)) {
 		$ftyp=$rowu["ftyp"];
 		$gmkgnr=$rowu["gemarkungsnummer"];

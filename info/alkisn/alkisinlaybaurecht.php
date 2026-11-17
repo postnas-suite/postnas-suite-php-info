@@ -59,7 +59,7 @@ $dbg=$debug;
 
 // Body des Inlay muss in Mapbender-Feature-Info-PopUp passen. Kleiner als 750 aus css.
 $con = pg_connect($dbconn." options='--application_name=ALKIS-Auskunft_alkisinlaybaurecht.php'");
-if (!$con) echo "\n<p class='err'>Fehler beim Verbinden der DB</p>";
+if (!$con) {echo "\n<p class='err'>Fehler beim Verbinden der DB</p>"; die('<p class="stop1">Abbruch</p></body>');}
 
 // Keine Spalten, die eine Berechtigungsprüfung nach Gemeinde ermöglichen:
 $sql ="SELECT r.ogc_fid, r.name, r.stelle, r.bezeichnung AS rechtbez, a.beschreibung AS adfbez, d.bezeichnung AS stellbez, round(st_area(r.wkb_geometry)::numeric,0) AS flae 
@@ -75,6 +75,7 @@ $res = pg_execute($con, "", $v);
 if (!$res) {
 	echo "\n<p class='err'>Fehler bei Baurecht.</p>";
 	if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".str_replace("$1", "'".$gmlid."'", $sql)."</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 echo "\n<h2><img src='ico/Gericht.png' width='16' height='16' alt=''> Bau-, Raum- oder Bodenordnungsrecht</h2>";
 if ($dbg > 0) {

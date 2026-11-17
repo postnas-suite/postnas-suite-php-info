@@ -52,6 +52,7 @@ function bnw_bsdaten($gml_h, $ebene) {
 	if (!$resan) {
 		echo "\n<p class='err'>Fehler bei 'dienende Buchungsstelle'.</p>";
 		if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".htmlentities(str_replace("$1", "'".$gml_bs."'", $sql), ENT_QUOTES, "UTF-8")."</p>";}
+		return 0;
 	}
 	$zeianz=pg_num_rows($resan); // Zeilen-Anzahl = Returnwert
 	$und = false; // mehrfaches "Recht an" auf gleicher Ebene
@@ -109,7 +110,7 @@ function bnw_fsdaten($gml_bs, $mit_buchung_link) {
 	$sql.="ORDER BY f.gemarkungsnummer, f.flurnummer, f.zaehler, f.nenner;";
 	$resf = pg_prepare($con, "", $sql);
 	$resf = pg_execute($con, "", $v);
-	if (!$resf) {echo "\n<p class='err'>Fehler bei Flurst&uuml;ck</p>";}
+	if (!$resf) {echo "\n<p class='err'>Fehler bei Flurst&uuml;ck</p>"; return 0;}
 	$zeianz=pg_num_rows($resf);
 	while($rowf = pg_fetch_assoc($resf)) {
 		$fskenn=$rowf["zaehler"];
@@ -251,7 +252,7 @@ $dbg=$debug;
 if ($nodebug === "j") {$dbg=0;} 
 
 $con = pg_connect($dbconn." options='--application_name=ALKIS-Auskunft_alkisbestnw.php'");
-if (!$con) echo "\n<p class='err'>Fehler beim Verbinden der DB</p>";
+if (!$con) {echo "\n<p class='err'>Fehler beim Verbinden der DB</p>"; die('<p class="stop1">Abbruch</p></body>');}
 
 // G R U N D B U C H
 $sql="SELECT g.gml_id, g.bezirk, g.buchungsblattnummermitbuchstabenerweiterung AS blatt, g.blattart, wb.beschreibung AS blattartv, wb.dokumentation AS blattartd, 
@@ -270,6 +271,7 @@ $res = pg_execute($con, "", $v);
 if (!$res) {
 	echo "\n<p class='err'>Fehler bei Grundbuchdaten.</p>";
 	if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmlid."'", $sql), ENT_QUOTES, "UTF-8")."</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 $zeianz=pg_num_rows($res);
 if ($dbg > 0) {
@@ -349,6 +351,7 @@ $res=pg_execute($con, "", $v);
 if (!$res) {
 	echo "\n<p class='err'>Fehler bei tiefer Suche nach Buchungen.</p>";
 	if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmlid."'", $sql), ENT_QUOTES, "UTF-8")."</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 $row=pg_fetch_assoc($res);
 $anz2=$row["anz2"]; // steuert Tabellenform und Überschrift
@@ -405,6 +408,7 @@ $res=pg_execute($con, "", $v);
 if (!$res) {
 	echo "\n<p class='err'>Fehler bei Buchung.</p>";
 	if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmlid."'", $sql), ENT_QUOTES, "UTF-8")."</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 $i=0;  // Zähler Buchungs-Stellen auf oberer Ebene
 $zpaar=false;
@@ -476,6 +480,7 @@ $resb = pg_execute($con, "", $v);
 if (!$resb) {
 	echo "\n<p class='err'>Fehler bei 'Berechtigte Bl&auml;tter.</p>";
 	if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmlid."'", $sql), ENT_QUOTES, "UTF-8")."</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 $b=0; // count: Buchungen / Blätter
 $zpaar=false;

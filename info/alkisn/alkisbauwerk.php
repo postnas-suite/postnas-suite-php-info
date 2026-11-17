@@ -57,7 +57,7 @@ function bw_gz_lage($gmlgz) {
 	if (!$resgz) {
 		echo "\n<p class='err'>Fehler bei Lage mit HsNr. zum Bauwerk</p>";
 		if ($dbg > 1) {
-			echo "<p class='dbg'>Fehler:".pg_result_error($resgz)."</p>";
+			echo "<p class='dbg'>Fehler:".pg_last_error($con)."</p>";
 			if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".str_replace("$1", "'".$gmlgz."'", $sqlgz)."</p>";}
 		}
 	} else {
@@ -232,7 +232,7 @@ $dbg=$debug;
 if ($nodebug === "j") {$dbg=0;}
 
 $con = pg_connect($dbconn." options='--application_name=ALKIS-Auskunft_alkisbauwerk.php'");
-if (!$con) echo "\n<p class='err'>Fehler beim Verbinden der DB</p>\n";
+if (!$con) {echo "\n<p class='err'>Fehler beim Verbinden der DB</p>\n"; die('<p class="stop1">Abbruch</p></body>');}
 
 // Konstanten für Sortierung und Gruppierung nach Bauwerks-Typen
 $btyp_verkehr=1; $btyp_gewaesser=2; $btyp_sonst=3; $btyp_indu=4; $btyp_sport=5;
@@ -440,7 +440,7 @@ $resb=pg_execute($con, "", $v);
 if (!$resb) {
 	echo "\n<p class='err'>Fehler bei Bauwerksdaten Standardfelder.</p>";
 	if ($dbg > 0) {
-		echo "\n<p class='dbg'>Fehler:".pg_result_error($resb)."</p>";
+		echo "\n<p class='dbg'>Fehler:".pg_last_error($con)."</p>";
 		if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".str_replace("$1","'".$gmlid."'",$sqlb)."'</p>";}
 	}
 } else {
@@ -531,7 +531,7 @@ if ($sqlk != '') {
 	if (!$resk) {
 		echo "\n<p class='err'>Fehler bei Schl&uuml;sseltabelle ".$btyp."</p>";
 		if ($dbg > 0) {
-			echo "<p class='dbg'>Fehler:".pg_result_error($resk)."</p>";
+			echo "<p class='dbg'>Fehler:".pg_last_error($con)."</p>";
 			if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".str_replace("$1","'".$gmlid."'",$sqlk)."'</p>";}
 		}
 	} else {
@@ -612,7 +612,7 @@ if ($sqlz != '') {
 	if (!$resz) {
 		echo "\n<p class='err'>Fehler bei Bauwerk Relation.</p>";
 		if ($dbg > 0) {
-			echo "<p class='dbg'>Fehler:".pg_result_error($resz)."</p>";
+			echo "<p class='dbg'>Fehler:".pg_last_error($con)."</p>";
 			if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".str_replace("$1","'".$gmlid."'",$sqlz)."'</p>";}
 		}
 	} else {
@@ -648,7 +648,7 @@ if ($sqlr != '') {
 	if (!$resr) {
 		echo "\n<p class='err'>Fehler bei Bauwerksdaten Zusatzfelder.</p>";
 		if ($dbg > 0) {
-			echo "<p class='dbg'>Fehler:".pg_result_error($resr)."</p>";
+			echo "<p class='dbg'>Fehler:".pg_last_error($con)."</p>";
 			if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".str_replace("$1","'".$gmlid."'",$sqlr)."'</p>";}
 		}
 	} else {

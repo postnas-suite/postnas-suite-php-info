@@ -76,7 +76,7 @@ $dbg=$debug;
 if ($nodebug === "j") {$dbg=0;} 
 
 $con = pg_connect($dbconn." options='--application_name=ALKIS-Auskunft_alkislage.php'");
-if (!$con) echo "\n<p class='err'>Fehler beim Verbinden der DB</p>";
+if (!$con) {echo "\n<p class='err'>Fehler beim Verbinden der DB</p>"; die('<p class="stop1">Abbruch</p></body>');}
 
 // L a g e b e z e i c h n u n g
 $sql ="SELECT s.gml_id AS strgml, s.bezeichnung AS snam, b.bezeichnung AS bnam, r.bezeichnung AS rnam, k.bezeichnung AS knam, g.bezeichnung AS gnam, l.land, l.regierungsbezirk, l.kreis, l.gemeinde, l.lage, ";
@@ -107,6 +107,7 @@ $res = pg_execute($con, "", $v);
 if (!$res) {
 	echo "\n<p class='err'>Fehler bei Lagebezeichnung.</p>";
 	if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmlid."'", $sql), ENT_QUOTES, "UTF-8")."</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 if ($dbg > 0) {
 	$zeianz=pg_num_rows($res);
@@ -264,6 +265,7 @@ if ($ltyp != "p") { // Pseudonummer linkt nur Gebäude
 	if (!$resf) {
 		echo "\n<p class='err'>Fehler bei Flurst&uuml;ck.</p>";
 		if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmlid."'", $sql), ENT_QUOTES, "UTF-8")."</p>";}	
+		die('<p class="stop1">Abbruch</p></body>');
 	}
 	echo "\n<table class='fs'>"
 	."\n<tr>"
@@ -338,6 +340,7 @@ if ($ltyp != "o") { // nicht bei Gewanne (Ohne HsNr)
 			if (!$res) {
 				echo "\n<p class='err'>Fehler bei Nebengeb&auml;ude.</p>";
 				if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".htmlentities($sql, ENT_QUOTES, "UTF-8")."</p>";} // 7 $-Parameter
+				die('<p class="stop1">Abbruch</p></body>');
 			}
 			$neb=0;
 			while($row = pg_fetch_assoc($res)) {
@@ -356,7 +359,7 @@ if ($ltyp != "o") { // nicht bei Gewanne (Ohne HsNr)
 			$res = pg_prepare($con, "", $sql);
 			$res = pg_execute($con, "", $v);
 
-			if (!$res) {echo "\n<p class='err'>Fehler bei Hauptgeb&auml;ude.<br>".$sql."</p>";}
+			if (!$res) {echo "\n<p class='err'>Fehler bei Hauptgeb&auml;ude.<br>".$sql."</p>"; die('<p class="stop1">Abbruch</p></body>');}
 			$hg=0;
 			while($row = pg_fetch_assoc($res)) {
 				echo "\n\t<a href='".$url.$row["gml_id"].LnkStf()."&amp;ltyp=m'>Haus-Nr ".$pseu."</a>&nbsp;&nbsp;";
@@ -374,6 +377,7 @@ if ($ltyp != "o") { // nicht bei Gewanne (Ohne HsNr)
 			if (!$res) {
 				echo "\n<p class='err'>Fehler bei Nebengeb&auml;ude.</p>";
 				if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".htmlentities($sql, ENT_QUOTES, "UTF-8")."</p>";} // 7 $-Parameter		
+				die('<p class="stop1">Abbruch</p></body>');
 			}
 			$neb=0;
 			while($row = pg_fetch_assoc($res)) {
@@ -410,6 +414,7 @@ if ($ltyp != "o") { // OhneHsNr linkt nur Flurst.
 	if (!$res) {
 		echo "\n<p class='err'>Fehler bei Geb&auml;ude.</p>";
 		if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmlid."'", $sql), ENT_QUOTES, "UTF-8")."</p>";}
+		die('<p class="stop1">Abbruch</p></body>');
 	}
 	echo "\n<table class='geb'>"
 	."\n<tr>"

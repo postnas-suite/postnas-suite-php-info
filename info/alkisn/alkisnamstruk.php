@@ -63,7 +63,7 @@ if ($nodebug === "j") {$dbg=0;}
 echo "<p class='balken nakennz'>ALKIS Name id=".$gmlid."&nbsp;</p>\n"
 ."\n<h2><img src='ico/Eigentuemer.png' width='16' height='16' alt=''> Person</h2>";
 $con = pg_connect($dbconn." options='--application_name=ALKIS-Auskunft_alkisnamstruk.php'");
-if (!$con) echo "\n<p class='err'>Fehler beim Verbinden der DB</p>";
+if (!$con) {echo "\n<p class='err'>Fehler beim Verbinden der DB</p>"; die('<p class="stop1">Abbruch</p></body>');}
 
 $sql="SELECT p.nachnameoderfirma, p.anrede, coalesce(p.vorname, '') AS vorn, coalesce(p.geburtsname, '') AS geburts, to_char(cast(p.geburtsdatum AS date),'DD.MM.YYYY') AS geburtsdatum, 
 coalesce(p.namensbestandteil, '') AS nbest, coalesce(p.akademischergrad, '') AS aka, a.beschreibung AS anrv
@@ -76,6 +76,7 @@ $res = pg_execute($con, "", $v);
 if (!$res) {
 	echo "\n<p class='err'>Fehler bei Zugriff auf Namensnummer</p>";
 	if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmlid."'", $sql), ENT_QUOTES, "UTF-8")."</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 if ($dbg > 0) {
 	$zeianz=pg_num_rows($res);
@@ -124,6 +125,7 @@ if ($row = pg_fetch_assoc($res)) {
 	if (!$resa) {
 		echo "\n<p class='err'>Fehler bei Adressen</p>";
 		if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>". str_replace("$1", "'".$gmlid."'", $sqla)."</p>";}
+		die('<p class="stop1">Abbruch</p></body>');
 	}
 
 	$j=0;
@@ -203,6 +205,7 @@ if ($row = pg_fetch_assoc($res)) {
 		if ($dbg > 2) {
 			echo "\n<p class='err'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmlid."'", $sqlg ), ENT_QUOTES, "UTF-8")."</p>";
 		}
+		die('<p class="stop1">Abbruch</p></body>');
 	}
 	echo "<table class='eig'>"
 	."\n<tr>"

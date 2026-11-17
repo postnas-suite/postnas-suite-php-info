@@ -56,6 +56,7 @@ function get_GS_Daten($gmlid, $gskennz) {
 	$sqlgs.="AND b.endet IS NULL AND s.endet IS NULL;";
 	$resgs=pg_prepare($con, "", $sqlgs);
 	$resgs=pg_execute($con, "", $v);
+	if (!$resgs) {echo "\n<p class='err'>Fehler bei Grundst&uuml;cksdaten.</p>"; return "";}
 	if ($rowgs=pg_fetch_assoc($resgs)) {
 		$gmlid=$rowgs["gml_id"];
 		$gsbez=$rowgs["bezirk"];
@@ -88,6 +89,7 @@ function Back2theRoots($gmlid) {
 		$v=array($gd);
 		$res=pg_prepare($con, "", $sql);
 		$res=pg_execute($con, "", $v);
+		if (!$res) {echo "\n<p class='err'>Fehler bei 'dienende Buchung'.</p>"; return $gr;}
 		$zeianz=pg_num_rows($res);
 		if ($zeianz == 0){ // sollte nicht vorkommen, die Buchungsart "Grundstück" ruft dies NICHT auf
 			if ($dbg > 1 ) {echo "\n<p class='err'>Keine 'diendende' Buchung zur Buchung '".$gd."'</p>";}
@@ -172,7 +174,7 @@ $erlaubnis = darf_ich(); if ($erlaubnis === 0) { die('<p class="stop1">Abbruch</
 $dbg=$debug;
 if ($nodebug === "j") {$dbg=0;} 
 $con = pg_connect($dbconn." options='--application_name=ALKIS-Auskunft_alkisgsnw.php'");
-if (!$con) echo "\n<p class='err'>Fehler beim Verbinden der DB</p>";
+if (!$con) {echo "\n<p class='err'>Fehler beim Verbinden der DB</p>"; die('<p class="stop1">Abbruch</p></body>');}
 
 $gml_anfrd=$gmlid;	// ursprüngliche Anforderung aus URL merken
 $gerooted=true;		// Auskunft beginnt mit (dienendem) Grundstück
@@ -214,7 +216,7 @@ if ($gerooted) { // // Buchungsart (aufgeteiltes) Grundstück (nicht Recht an ..
 	$sqlfs.="ORDER BY f.gemarkungsnummer, f.flurnummer, f.zaehler, f.nenner;";
 	$resfs = pg_prepare($con, "", $sqlfs);
 	$resfs = pg_execute($con, "", $v);
-	if (!$resfs) {echo "\n<p class='err'>Fehler bei Flurst&uuml;ck</p>";}
+	if (!$resfs) {echo "\n<p class='err'>Fehler bei Flurst&uuml;ck</p>"; die('<p class="stop1">Abbruch</p></body>');}
 
 	$j=0;
 	$zpaar=false;

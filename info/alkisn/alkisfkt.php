@@ -187,7 +187,7 @@ function ber_bs_zaehl($gmls) {
 	$v = array($gmls); // GML dienende Buchungs-Stelle
 	$resan = pg_prepare($con, "", $sql);
 	$resan = pg_execute($con, "", $v);
-	if (!$resan) {echo "\n<p class='err'>Fehler bei 'berechtigte Buchungsstellen z&auml;hlen'.</p>";}
+	if (!$resan) {echo "\n<p class='err'>Fehler bei 'berechtigte Buchungsstellen z&auml;hlen'.</p>"; return 0;}
 	$rowan = pg_fetch_assoc($resan);
 	$anz=$rowan["anz"];
 	pg_free_result($resan);
@@ -219,6 +219,7 @@ function buchung_anzg($gmlbs, $eig, $jsfenster, $gml_fs, $trtyp) {
 	if (!$resbs) {
 		echo "\n<p class='err'>Fehler bei 'Buchungsstelle ausgeben'.</p>";
 		if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmlbs."'", $sqlbs), ENT_QUOTES, "UTF-8")."</p>";}
+		return 0;
 	}
 	$gezeigt = 0; // Funktionswert default
 	if ($dbg > 0) {
@@ -373,6 +374,7 @@ function ber_bs_anzg($gmls, $eig, $jsfenster, $gml_fs, $gsanfrd) {
 	if (!$resber) {
 		echo "\n<p class='err'>Fehler bei 'berechtigte Buchungsstellen'.</p>";
 		if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmls."'", $sql), ENT_QUOTES, "UTF-8")."</p>";}
+		return array();
 	}
 	$an=0;
 	$verfolg=array(); // Ein (zunächst leeres) Array für weitere GML-IDs anlegen
@@ -446,6 +448,7 @@ function eigentuemer($gmlid, $mitadresse, $jsfenster) {
 	if (!$resn) {
 		echo "\n<p class='err'>Fehler bei Eigent&uuml;mer</p>";
 		if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".str_replace("$1", "'".$gmlid."'", $sqln )."</p>";}
+		return 0;
 	}
 
 	$n=0; // Z.NamNum.
@@ -532,7 +535,7 @@ function eigentuemer($gmlid, $mitadresse, $jsfenster) {
 				if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".str_replace("$1", "'".$gmlpers."'", $sqla)."</p>";}
 			}
 			$j=0;
-			while($rowa = pg_fetch_assoc($resa)) {
+			while($resa && ($rowa = pg_fetch_assoc($resa))) {
 				$j++;
 				if ($j === 1) { // erste ("jüngste") Adresse anzeigen
 					$gmla=$rowa["gml_id"];
@@ -564,7 +567,7 @@ function eigentuemer($gmlid, $mitadresse, $jsfenster) {
 					."\n\t\t<td>&nbsp;</td>\n\t</tr>";
 				}
 			}
-			pg_free_result($resa);
+			if ($resa) {pg_free_result($resa);}
 		}	// 'keine Adresse' kann vorkommen, z.B. "Deutsche Telekom AG"
 
 		if ($zaehler != "") { // Anteil als eigene Tab-Zeile
