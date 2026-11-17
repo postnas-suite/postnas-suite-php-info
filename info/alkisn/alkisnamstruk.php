@@ -63,7 +63,7 @@ if ($nodebug === "j") {$dbg=0;}
 echo "<p class='balken nakennz'>ALKIS Name id=".$gmlid."&nbsp;</p>\n"
 ."\n<h2><img src='ico/Eigentuemer.png' width='16' height='16' alt=''> Person</h2>";
 $con = pg_connect($dbconn." options='--application_name=ALKIS-Auskunft_alkisnamstruk.php'");
-if (!$con) "\n<p class='err'>Fehler beim Verbinden der DB</p>";
+if (!$con) echo "\n<p class='err'>Fehler beim Verbinden der DB</p>";
 
 $sql="SELECT p.nachnameoderfirma, p.anrede, coalesce(p.vorname, '') AS vorn, coalesce(p.geburtsname, '') AS geburts, to_char(cast(p.geburtsdatum AS date),'DD.MM.YYYY') AS geburtsdatum, 
 coalesce(p.namensbestandteil, '') AS nbest, coalesce(p.akademischergrad, '') AS aka, a.beschreibung AS anrv
