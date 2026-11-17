@@ -112,25 +112,25 @@ $cntget = extract($_GET); // alle Parameter in Variable umwandeln
 
 // strikte Validierung aller Parameter
 if (isset($gmlid)) {
-	if (!preg_match('#^[0-9A-Za-z]{16}$#', $gmlid)) {die("Eingabefehler gmlid");}
+	if (!is_string($gmlid ?? '') || !preg_match('#^[0-9A-Za-z]{16}$#', $gmlid ?? '')) {die("Eingabefehler gmlid");}
 	$fskennz='';
 } else { // Alternativ
 	$gmlid='';
 	if (isset($fskennz)) { // llgggg-fff-11111/222 oder z.B.'052647002001910013__' oder '05264700200012______'
-		if (!preg_match('#^[0-9\-_/]{8,20}$#', $fskennz)) {die ("Eingabefehler fskennz");}
+		if (!is_string($fskennz ?? '') || !preg_match('#^[0-9\-_/]{8,20}$#', $fskennz ?? '')) {die ("Eingabefehler fskennz");}
 	} else {
 		$fskennz='';
 		die("Fehlender Parameter");
 	}
 }
 if (isset($gkz)) {
-	if (!preg_match('#^[0-9]{3}$#', $gkz)) {die("Eingabefehler gkz");}
+	if (!is_string($gkz ?? '') || !preg_match('#^[0-9]{3}$#', $gkz ?? '')) {die("Eingabefehler gkz");}
 } else {
 	die("Fehlender Parameter");
 }
-if (!preg_match('#^[j|n]{0,1}$#', $showkey)) {die ("Eingabefehler showkey");}
+if (!is_string($showkey ?? '') || !preg_match('#^[j|n]{0,1}$#', $showkey ?? '')) {die ("Eingabefehler showkey");}
 if ($showkey === "j") {$showkey=true;} else {$showkey=false;} // "j"/"n" als boolean umwandeln, ist praktischer abzufragen, wird oft gebraucht
-if (!preg_match('#^j{0,1}$#', $nodebug)) {die("Eingabefehler nodebug");}
+if (!is_string($nodebug ?? '') || !preg_match('#^j{0,1}$#', $nodebug ?? '')) {die("Eingabefehler nodebug");}
 
 include "alkis_conf_location.php";
 include "alkisfkt.php";

@@ -27,12 +27,12 @@ $cntget = extract($_GET); // Parameter in Variable umwandeln
 
 // strikte Validierung aller Parameter
 if (isset($gmlid)) {
-	if (!preg_match('#^[0-9A-Za-z]{16}$#', $gmlid)) {die("Eingabefehler gmlid");}
+	if (!is_string($gmlid ?? '') || !preg_match('#^[0-9A-Za-z]{16}$#', $gmlid ?? '')) {die("Eingabefehler gmlid");}
 } else {
 	die("Fehlender Parameter");
 }
 if (isset($gkz)) {
-	if (!preg_match('#^[0-9]{3}$#', $gkz)) {die("Eingabefehler gkz");}
+	if (!is_string($gkz ?? '') || !preg_match('#^[0-9]{3}$#', $gkz ?? '')) {die("Eingabefehler gkz");}
 } else {
 	die("Fehlender Parameter");
 }

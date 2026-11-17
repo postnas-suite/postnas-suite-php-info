@@ -77,30 +77,30 @@ $cntget = extract($_GET); // Parameter in Variable umwandeln
 
 // strikte Validierung aller Parameter
 if (isset($gmlid)) {
-	if ( !preg_match('#^[0-9A-Za-z]{16}$#', $gmlid)) {die("Eingabefehler gmlid");}
+	if ( !is_string($gmlid ?? '') || !preg_match('#^[0-9A-Za-z]{16}$#', $gmlid ?? '')) {die("Eingabefehler gmlid");}
 } else {
 	$gmlid="";
 }
 
 // FS-Limit? x (16+1) = 
 if (isset($gmlliste)) {
-	if (!preg_match("#^[0-9A-Za-z,]{16,2000}$#", $gmlliste)) {
+	if (!is_string($gmlliste ?? '') || !preg_match("#^[0-9A-Za-z,]{16,2000}$#", $gmlliste ?? '')) {
 		die("Eingabefehler gmlliste");
 	}
 }
 
 if (isset($gkz)) {
-	if (!preg_match('#^[0-9]{3}$#', $gkz)) {die("Eingabefehler gkz");}
+	if (!is_string($gkz ?? '') || !preg_match('#^[0-9]{3}$#', $gkz ?? '')) {die("Eingabefehler gkz");}
 } else {
 	die("Fehlender Parameter");
 }
 if (isset($gemarkung)) {
-	if (!preg_match('#^[0-9]{4}$#', $gemarkung)) {die("Eingabefehler gemarkung");}
+	if (!is_string($gemarkung ?? '') || !preg_match('#^[0-9]{4}$#', $gemarkung ?? '')) {die("Eingabefehler gemarkung");}
 } else {
 	$gemarkung='';
 }
-if (!preg_match('#^[m|o]{0,1}$#', $haus)) {die("Eingabefehler haus");}
-if (!preg_match('#^[a-z]{0,10}$#', $tabtyp)) {die("Eingabefehler tabtyp");}
+if (!is_string($haus ?? '') || !preg_match('#^[m|o]{0,1}$#', $haus ?? '')) {die("Eingabefehler haus");}
+if (!is_string($tabtyp ?? '') || !preg_match('#^[a-z]{0,10}$#', $tabtyp ?? '')) {die("Eingabefehler tabtyp");}
 
 include "alkis_conf_location.php";
 include "alkisfkt.php";
@@ -154,7 +154,7 @@ if ($gmlid != '') { // Angabe von gmlid ist der Normalfall, das passt für fast 
 			$err = "Fehler: Falsche Kombination Parameter tabtyp='".$tabtyp."' mit Liste der GML-ID.";
 			echo "\n".$err; exit ($err);
 		}
-		if (!isset($prefix) or !preg_match("#^[A-Z0-9,]{6}$#", $prefix)) {
+		if (!isset($prefix) or !is_string($prefix ?? '') || !preg_match("#^[A-Z0-9,]{6}$#", $prefix ?? '')) {
 			die("Eingabefehler prefix");
 		}
 		$filename='alkis_gebiet.csv'; // Räumliche Selection
