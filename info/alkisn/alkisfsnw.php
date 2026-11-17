@@ -261,7 +261,7 @@ $res = pg_execute($con, "", $v);
 if (!$res) {
 	echo "\n<p class='err'>Fehler bei Lagebezeichnung mit Hausnummer</p>";
 	if ($dbg > 1) {
-		echo "\n<p class='dbg'>Fehler:".pg_last_error()."</p>";
+		echo "\n<p class='dbg'>Fehler:".pg_last_error($con)."</p>";
 		if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".htmlentities(str_replace("$1","'".$gmlid."'",$sql), ENT_QUOTES, "UTF-8")."</p>";}
 	}
 } else {

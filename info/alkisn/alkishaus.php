@@ -87,7 +87,7 @@ $v = array($gmlid);
 $resg = pg_prepare($con, "", $sqlg);
 $resg = pg_execute($con, "", $v);
 if (!$resg) {
-	echo "\n<p class='err'>Fehler bei Geb&auml;ude.<br>".pg_last_error()."</p>";
+	echo "\n<p class='err'>Fehler bei Geb&auml;ude.<br>".pg_last_error($con)."</p>";
 	if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".$sqlg."<br>$1 = gml_id = '".$gmlid."'</p>";}
 }
 if ($dbg > 0) {
@@ -426,7 +426,7 @@ $v = array($gmlid);
 $rese = pg_prepare($con, "", $sqle);
 $rese = pg_execute($con, "", $v);
 if (!$rese) {
-	echo "\n<p class='err'>Fehler bei Datenerhebung.<br>".pg_last_error()."</p>";
+	echo "\n<p class='err'>Fehler bei Datenerhebung.<br>".pg_last_error($con)."</p>";
 	if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".$sqle."<br>$1 = gml_id = '".$gmlid."'</p>";}
 }
 while($rowe = pg_fetch_assoc($rese)) { // Schleife weil array-Feld, meist aber leer
