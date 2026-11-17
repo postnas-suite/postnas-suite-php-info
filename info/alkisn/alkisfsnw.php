@@ -178,7 +178,7 @@ if ($row = pg_fetch_assoc($res)) {
 	} // BruchNr
 	$fsbuchflae = $row["amtlicheflaeche"] ?? 0; // amtl. Fl. aus DB-Feld
 	$fsgeomflae = $row["fsgeomflae"] ?? 0; // aus Geometrie ermittelte Fläche
-	$the_Xfactor = $fsbuchflae / $fsgeomflae; // Multiplikator zur Umrechnung geometrische Abschnittsflächen in Buchfläche
+	$the_Xfactor = ($fsgeomflae != 0) ? $fsbuchflae / $fsgeomflae : 0; // Multiplikator zur Umrechnung geometrische Abschnittsflächen in Buchfläche
 	$fsbuchflaed=number_format($fsbuchflae,0,",",".") . " m&#178;"; // Display-Format dazu
 	$fsgeomflaed=number_format($fsgeomflae,0,",",".") . " m&#178;";
 	$gml_buchungsstelle=$row["istgebucht"]; // wird erst im GB-Teil benötigt
