@@ -57,7 +57,7 @@ function bw_gz_lage($gmlgz) {
 	if (!$resgz) {
 		echo "\n<p class='err'>Fehler bei Lage mit HsNr. zum Bauwerk</p>";
 		if ($dbg > 1) {
-			echo "<p class='dbg'>Fehler:".pg_result_error($resgz)."</p>";
+			echo "<p class='dbg'>Fehler:".pg_last_error($con)."</p>";
 			if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".str_replace("$1", "'".$gmlgz."'", $sqlgz)."</p>";}
 		}
 	} else {
@@ -71,11 +71,13 @@ function bw_gz_lage($gmlgz) {
 			}
 			$ltyp=$rowgz["ltyp"];
 			$skey=$rowgz["lage"];
-			$snam=htmlentities($rowgz["bezeichnung"], ENT_QUOTES, "UTF-8");
+			$bezeichnungValue = $rowgz["bezeichnung"] ?? '';
+			$snam = htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8");
 			$hsnr=$rowgz["hausnummer"];
 			$hlfd=$rowgz["laufendenummer"];
 			$gmllag=$rowgz["lgml"];
-			$gemeinde=htmlentities($rowgz["gemeinde"], ENT_QUOTES, "UTF-8");
+			$gemeindeValue = $rowgz["gemeinde"] ?? '';
+			$gemeinde = htmlentities($gemeindeValue, ENT_QUOTES, "UTF-8");
 			if ($ltyp === "p") {
 				$lagetitl="Nebengeb&auml;ude Nr. ".$hlfd;
 				$lagetxt=$snam." ".$hsnr." (".$hlfd."), ".$gemeinde;
@@ -192,21 +194,21 @@ $cntget = extract($_GET);	// Parameter in Variable umwandeln
 
 // strikte Validierung aller Parameter
 if (isset($gmlid)) {
-	if (!preg_match('#^[0-9A-Za-z]{16}$#', $gmlid)) {die("Eingabefehler gmlid");}
+	if (!is_string($gmlid ?? '') || !preg_match('#^[0-9A-Za-z]{16}$#', $gmlid ?? '')) {die("Eingabefehler gmlid");}
 } else {
 	die("Fehlender Parameter");
 }
 if (isset($gkz)) {
-	if (!preg_match('#^[0-9]{3}$#', $gkz)) {die("Eingabefehler gkz");}
+	if (!is_string($gkz ?? '') || !preg_match('#^[0-9]{3}$#', $gkz ?? '')) {die("Eingabefehler gkz");}
 } else {
 	die("Fehlender Parameter");
 }
-if (!preg_match('#^[0-9]{1,2}$#', $btyp)) {die("Eingabefehler btyp");} // Bauwerks-Typ = Tabelle
-if (!preg_match('#^[j|n]{0,1}$#', $showkey)) {die ("Eingabefehler showkey");}
+if (!is_string($btyp ?? '') || !preg_match('#^[0-9]{1,2}$#', $btyp ?? '')) {die("Eingabefehler btyp");} // Bauwerks-Typ = Tabelle
+if (!is_string($showkey ?? '') || !preg_match('#^[j|n]{0,1}$#', $showkey ?? '')) {die ("Eingabefehler showkey");}
 if ($showkey === "j") {$showkey=true;} else {$showkey=false;}
-if (!preg_match('#^[j|n]{0,1}$#', $allfld)) {die ("Eingabefehler allfld");}
+if (!is_string($allfld ?? '') || !preg_match('#^[j|n]{0,1}$#', $allfld ?? '')) {die ("Eingabefehler allfld");}
 if ($allfld === "j") {$allefelder=true;} else {$allefelder=false;}
-if (!preg_match('#^j{0,1}$#', $nodebug)) {die("Eingabefehler nodebug");}
+if (!is_string($nodebug ?? '') || !preg_match('#^j{0,1}$#', $nodebug ?? '')) {die("Eingabefehler nodebug");}
 
 include "alkis_conf_location.php";
 include "alkisfkt.php";
@@ -230,7 +232,7 @@ $dbg=$debug;
 if ($nodebug === "j") {$dbg=0;}
 
 $con = pg_connect($dbconn." options='--application_name=ALKIS-Auskunft_alkisbauwerk.php'");
-if (!$con) echo "\n<p class='err'>Fehler beim Verbinden der DB</p>\n";
+if (!$con) {echo "\n<p class='err'>Fehler beim Verbinden der DB</p>\n"; die('<p class="stop1">Abbruch</p></body>');}
 
 // Konstanten für Sortierung und Gruppierung nach Bauwerks-Typen
 $btyp_verkehr=1; $btyp_gewaesser=2; $btyp_sonst=3; $btyp_indu=4; $btyp_sport=5;
@@ -438,7 +440,7 @@ $resb=pg_execute($con, "", $v);
 if (!$resb) {
 	echo "\n<p class='err'>Fehler bei Bauwerksdaten Standardfelder.</p>";
 	if ($dbg > 0) {
-		echo "\n<p class='dbg'>Fehler:".pg_result_error($resb)."</p>";
+		echo "\n<p class='dbg'>Fehler:".pg_last_error($con)."</p>";
 		if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".str_replace("$1","'".$gmlid."'",$sqlb)."'</p>";}
 	}
 } else {
@@ -476,15 +478,19 @@ if (!$resb) {
 		."\n</tr>";
 
 		if (isset($rowb["bauwerksfunktion"])) { // nicht immer vorhanden
-			tab_zeile('Bauwerksfunktion', $rowb["bauwerksfunktion"], htmlentities($rowb["beschreibung"], ENT_QUOTES, "UTF-8"), '', htmlentities($rowb["dokumentation"], ENT_QUOTES, "UTF-8"));
+			$beschreibungValue = $rowb["beschreibung"] ?? '';
+			$dokumentationValue = $rowb["dokumentation"] ?? '';
+			tab_zeile('Bauwerksfunktion', $rowb["bauwerksfunktion"], htmlentities($beschreibungValue, ENT_QUOTES, "UTF-8"), '', htmlentities($dokumentationValue, ENT_QUOTES, "UTF-8"));
 		}
 
 		if (isset($rowb["name"])) {
-			tab_zeile('Name', '', htmlentities($rowb["name"], ENT_QUOTES, "UTF-8"), '', '');
+			$nameValue = $rowb["name"] ?? '';
+			tab_zeile('Name', '', htmlentities($nameValue, ENT_QUOTES, "UTF-8"), '', '');
 		}
 
 		if (isset($rowb["statement"])) {
-			tab_zeile('Statement', '', htmlentities($rowb["statement"], ENT_QUOTES, "UTF-8"), '', '');
+			$statementValue = $rowb["statement"] ?? '';
+			tab_zeile('Statement', '', htmlentities($statementValue, ENT_QUOTES, "UTF-8"), '', '');
 		}
 
 		// G e o m e t r i e  und Fläche
@@ -525,7 +531,7 @@ if ($sqlk != '') {
 	if (!$resk) {
 		echo "\n<p class='err'>Fehler bei Schl&uuml;sseltabelle ".$btyp."</p>";
 		if ($dbg > 0) {
-			echo "<p class='dbg'>Fehler:".pg_result_error($resk)."</p>";
+			echo "<p class='dbg'>Fehler:".pg_last_error($con)."</p>";
 			if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".str_replace("$1","'".$gmlid."'",$sqlk)."'</p>";}
 		}
 	} else {
@@ -540,16 +546,10 @@ if ($sqlk != '') {
 			echo "\n<p class='err'>Fehler! Kein Treffer f&uuml;r gml_id=".$gmlid."</p>";
 		} else {
 		// Treffer
-			if (is_null($rowk["beschreibung"])) {
-				$bes="";
-			} else {
-				$bes=htmlentities($rowk["beschreibung"], ENT_QUOTES, "UTF-8");
-			}
-			if (is_null($rowk["dokumentation"])) {
-				$dok="";
-			} else {
-				$dok=htmlentities($rowk["dokumentation"], ENT_QUOTES, "UTF-8");
-			}
+			$beschreibungValue = $rowk["beschreibung"] ?? '';
+			$bes = htmlentities($beschreibungValue, ENT_QUOTES, "UTF-8");
+			$dokumentationValue = $rowk["dokumentation"] ?? '';
+			$dok = htmlentities($dokumentationValue, ENT_QUOTES, "UTF-8");
 			switch ($btyp) {  // individuell je Typ
 			case $btyp_verkehr: // 1
 				tab_zeile('Zustand', $rowk["zustand"], $bes, '', $dok);
@@ -559,16 +559,10 @@ if ($sqlk != '') {
 			break;
 			case $btyp_sonst: // 3
 				tab_zeile('Funktion', $rowk["funktion"], $bes, '', $dok);
-				if (is_null($rowk["hmbeschr"])) {
-					$hmbeschr="";
-				} else {
-					$hmbeschr=htmlentities($rowk["hmbeschr"], ENT_QUOTES, "UTF-8");
-				}
-				if (is_null($rowk["hmdoku"])) {
-					$hmdoku="";
-				} else {
-					$hmdoku=htmlentities($rowk["hmdoku"], ENT_QUOTES, "UTF-8");
-				}
+				$hmbeschrValue = $rowk["hmbeschr"] ?? '';
+				$hmbeschr = htmlentities($hmbeschrValue, ENT_QUOTES, "UTF-8");
+				$hmdokuValue = $rowk["hmdoku"] ?? '';
+				$hmdoku = htmlentities($hmdokuValue, ENT_QUOTES, "UTF-8");
 				tab_zeile('Hydrologisches Merkmal', $rowk["hydrologischesmerkmal"], $hmbeschr, '', $hmdoku);
 			break;
 			case $btyp_indu: // 4
@@ -585,14 +579,18 @@ if ($sqlk != '') {
 			break;
 			case $btyp_vorrat: // 9
 				tab_zeile('Lage zur Erdoberfl&auml;che', $rowk["lagezurerdoberflaeche"], $bes, '', $dok);
-				tab_zeile('Speicherinhalt', $rowk["speicherinhalt"], htmlentities($rowk["spbes"], ENT_QUOTES, "UTF-8"), '', htmlentities($rowk["spdok"], ENT_QUOTES, "UTF-8"));
+				$spbesValue = $rowk["spbes"] ?? '';
+				$spdokValue = $rowk["spdok"] ?? '';
+				tab_zeile('Speicherinhalt', $rowk["speicherinhalt"], htmlentities($spbesValue, ENT_QUOTES, "UTF-8"), '', htmlentities($spdokValue, ENT_QUOTES, "UTF-8"));
 			break;
 			case $btyp_hist: // 10
 				tab_zeile('Arch&auml;ologischer Typ', $rowk["archaeologischertyp"], $bes, '', $dok);
 			break;
 			case $btyp_heil: // 11
 				tab_zeile('Art', $rowk["art"], $bes, '', $dok);
-				tab_zeile('Hydrologisches Merkmal', $rowk["hydrologischesmerkmal"], htmlentities($rowk["hmbes"], ENT_QUOTES, "UTF-8"), '', htmlentities($rowk["hmdok"], ENT_QUOTES, "UTF-8"));
+				$hmbesValue = $rowk["hmbes"] ?? '';
+				$hmdokValue = $rowk["hmdok"] ?? '';
+				tab_zeile('Hydrologisches Merkmal', $rowk["hydrologischesmerkmal"], htmlentities($hmbesValue, ENT_QUOTES, "UTF-8"), '', htmlentities($hmdokValue, ENT_QUOTES, "UTF-8"));
 			break;
 			case $btyp_oeff: // 12
 				tab_zeile('Art', $rowk["art"], $bes, '', $dok);
@@ -614,7 +612,7 @@ if ($sqlz != '') {
 	if (!$resz) {
 		echo "\n<p class='err'>Fehler bei Bauwerk Relation.</p>";
 		if ($dbg > 0) {
-			echo "<p class='dbg'>Fehler:".pg_result_error($resz)."</p>";
+			echo "<p class='dbg'>Fehler:".pg_last_error($con)."</p>";
 			if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".str_replace("$1","'".$gmlid."'",$sqlz)."'</p>";}
 		}
 	} else {
@@ -650,7 +648,7 @@ if ($sqlr != '') {
 	if (!$resr) {
 		echo "\n<p class='err'>Fehler bei Bauwerksdaten Zusatzfelder.</p>";
 		if ($dbg > 0) {
-			echo "<p class='dbg'>Fehler:".pg_result_error($resr)."</p>";
+			echo "<p class='dbg'>Fehler:".pg_last_error($con)."</p>";
 			if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".str_replace("$1","'".$gmlid."'",$sqlr)."'</p>";}
 		}
 	} else {

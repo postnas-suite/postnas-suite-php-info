@@ -27,12 +27,12 @@ $cntget = extract($_GET); // Parameter in Variable umwandeln
 
 // strikte Validierung aller Parameter
 if (isset($gmlid)) {
-	if (!preg_match('#^[0-9A-Za-z]{16}$#', $gmlid)) {die("Eingabefehler gmlid");}
+	if (!is_string($gmlid ?? '') || !preg_match('#^[0-9A-Za-z]{16}$#', $gmlid ?? '')) {die("Eingabefehler gmlid");}
 } else {
 	die("Fehlender Parameter");
 }
 if (isset($gkz)) {
-	if (!preg_match('#^[0-9]{3}$#', $gkz)) {die("Eingabefehler gkz");}
+	if (!is_string($gkz ?? '') || !preg_match('#^[0-9]{3}$#', $gkz ?? '')) {die("Eingabefehler gkz");}
 } else {
 	die("Fehlender Parameter");
 }
@@ -65,7 +65,7 @@ $dbg=$debug;
 
 // Body des Inlay muss in Mapbender-Feature-Info-PopUp passen. Kleiner als 750 aus css.
 $con = pg_connect($dbconn." options='--application_name=ALKIS-Auskunft_alkisinlayausk.php'");
-if (!$con) {echo "<br>Fehler beim Verbinden der DB.\n<br>";}
+if (!$con) {echo "<br>Fehler beim Verbinden der DB.\n<br>"; die('<p class="stop1">Abbruch</p></body>');}
 
 // F L U R S T Ü C K
 $sql ="SELECT f.flurnummer, f.zaehler, f.nenner, f.amtlicheflaeche, g.gemarkungsnummer, g.bezeichnung, f.gemeindezugehoerigkeit_regierungsbezirk, f.gemeindezugehoerigkeit_kreis, f.gemeindezugehoerigkeit_gemeinde, f.istgebucht
@@ -78,6 +78,7 @@ $res = pg_execute($con, "", $v);
 if (!$res) {
 	echo "\n<p class='err'>Fehler bei Flurstuecksdaten.</p>";
 	if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmlid."'", $sql), ENT_QUOTES, "UTF-8")."</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 if ($dbg > 0) {
 	$zeianz=pg_num_rows($res);
@@ -87,14 +88,15 @@ if ($dbg > 0) {
 	}
 }
 if ($row = pg_fetch_assoc($res)) {
-	$gemkname=htmlentities($row["bezeichnung"], ENT_QUOTES, "UTF-8");
+	$bezeichnungValue = $row["bezeichnung"] ?? '';
+	$gemkname = htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8");
 	$gmkgnr=$row["gemarkungsnummer"];
 	$flurnummer=$row["flurnummer"];
 	$flstnummer=$row["zaehler"];
 	$nenner=$row["nenner"];
 	if ($nenner > 0) $flstnummer.="/".$nenner; // BruchNr
-	$flae=$row["amtlicheflaeche"];
-	$flae=number_format($flae,0,",",".") . " m&#178;";
+	$amtlicheflaecheValue = $row["amtlicheflaeche"] ?? 0;
+	$flae=number_format($amtlicheflaecheValue,0,",",".") . " m&#178;";
 	$fsreg=$row["gemeindezugehoerigkeit_regierungsbezirk"]; // Filter Zuständigkeit
 	$fskrs=$row["gemeindezugehoerigkeit_kreis"];
 	$fsgem=$row["gemeindezugehoerigkeit_gemeinde"];
@@ -163,11 +165,13 @@ $res=pg_execute($con, "", $v);
 if (!$res) {
 	echo "\n<p class='err'>Fehler bei Lagebezeichnung mit Hausnummer.</p>";
 	if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmlid."'", $sql), ENT_QUOTES, "UTF-8")."</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 $j=0;
 $kgmlalt='';
 while($row = pg_fetch_assoc($res)) {
-	$sname=htmlentities($row["bezeichnung"], ENT_QUOTES, "UTF-8"); // Str.-Name
+	$bezeichnungValue = $row["bezeichnung"] ?? '';
+	$sname = htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8"); // Str.-Name
 	if (substr($sname, strlen($sname) -3, 3) === 'weg') { // Versuch fuer korrekten Satzbau
 		$slink=" am ".$sname;
 	} else {
@@ -206,17 +210,20 @@ $res=pg_execute($con, "", $v);
 if (!$res) {
 	echo "\n<p class='err'>Fehler bei Lagebezeichnung ohne Hausnummer.</p>";
 	if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmlid."'", $sql), ENT_QUOTES, "UTF-8")."</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 $kgmlalt='';
 while($row = pg_fetch_assoc($res)) {
-	$sname=htmlentities($row["bezeichnung"], ENT_QUOTES, "UTF-8"); // Str.-Name
+	$bezeichnungValue = $row["bezeichnung"] ?? '';
+	$sname = htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8"); // Str.-Name
 	if (substr($sname, strlen($sname) -3, 3) === 'weg') { // Versuch für korrekten Satzbau
 		$slink=" am ".$sname;
 	} else {
 		$slink=" an der ".$sname;
 	}
 
-	$gewann=htmlentities($row["unverschluesselt"], ENT_QUOTES, "UTF-8");
+	$unverschluesseltValue = $row["unverschluesselt"] ?? '';
+	$gewann = htmlentities($unverschluesseltValue, ENT_QUOTES, "UTF-8");
 	echo "\n\t<tr>";
 	if ($sname != "") { // Typ=Strasse
 		$ico="Lage_an_Strasse.png";

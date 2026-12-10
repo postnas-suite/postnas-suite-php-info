@@ -27,20 +27,20 @@ $cntget = extract($_GET); // Parameter in Variable umwandeln
 
 // strikte Validierung aller Parameter
 if (isset($gmlid)) {
-	if (!preg_match('#^[0-9A-Za-z]{16}$#', $gmlid)) {die("Eingabefehler gmlid");}
+	if (!is_string($gmlid ?? '') || !preg_match('#^[0-9A-Za-z]{16}$#', $gmlid ?? '')) {die("Eingabefehler gmlid");}
 } else {
 	die("Fehlender Parameter");
 }
 if (isset($gkz)) {
-	if (!preg_match('#^[0-9]{3}$#', $gkz)) {die("Eingabefehler gkz");}
+	if (!is_string($gkz ?? '') || !preg_match('#^[0-9]{3}$#', $gkz ?? '')) {die("Eingabefehler gkz");}
 } else {
 	die("Fehlender Parameter");
 }
-if (!preg_match('#^[j|n]{0,1}$#', $showkey)) {die ("Eingabefehler showkey");}
+if (!is_string($showkey ?? '') || !preg_match('#^[j|n]{0,1}$#', $showkey ?? '')) {die ("Eingabefehler showkey");}
 if ($showkey === "j") {$showkey=true;} else {$showkey=false;}
-if (!preg_match('#^[j|n]{0,1}$#', $allfld)) {die ("Eingabefehler allfld");}
+if (!is_string($allfld ?? '') || !preg_match('#^[j|n]{0,1}$#', $allfld ?? '')) {die ("Eingabefehler allfld");}
 if ($allfld === "j") {$allefelder=true;} else {$allefelder=false;}
-if (!preg_match('#^j{0,1}$#', $nodebug)) {die("Eingabefehler nodebug");}
+if (!is_string($nodebug ?? '') || !preg_match('#^j{0,1}$#', $nodebug ?? '')) {die("Eingabefehler nodebug");}
 
 include "alkis_conf_location.php";
 include "alkisfkt.php";
@@ -64,7 +64,7 @@ $dbg=$debug;
 if ($nodebug === "j") {$dbg=0;} 
 
 $con = pg_connect($dbconn." options='--application_name=ALKIS-Auskunft_alkishaus.php'");
-if (!$con) echo "\n<p class='err'>Fehler beim Verbinden der DB</p>";
+if (!$con) {echo "\n<p class='err'>Fehler beim Verbinden der DB</p>"; die('<p class="stop1">Abbruch</p></body>');}
 
 // G e b ä u d e
 // ... g.qualitaetsangaben, 
@@ -87,8 +87,9 @@ $v = array($gmlid);
 $resg = pg_prepare($con, "", $sqlg);
 $resg = pg_execute($con, "", $v);
 if (!$resg) {
-	echo "\n<p class='err'>Fehler bei Geb&auml;ude.<br>".pg_last_error()."</p>";
+	echo "\n<p class='err'>Fehler bei Geb&auml;ude.<br>".pg_last_error($con)."</p>";
 	if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".$sqlg."<br>$1 = gml_id = '".$gmlid."'</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 if ($dbg > 0) {
 	$zeianz=pg_num_rows($resg);
@@ -160,7 +161,8 @@ $wgf=$rowg["wgf"];			// Array-> kommagetr. Liste
 $daf=$rowg["dachform"];		// Key
 $dach=$rowg["bdach"];		// Value
 
-$hho=trim($rowg["hoehe"], '{}');	// Höhe des Gebäudes; Array, Typ double precision[]
+$hoeheValue = $rowg["hoehe"] ?? '';
+$hho=trim($hoeheValue, '{}');	// Höhe des Gebäudes; Array, Typ double precision[]
 $gfl=$rowg["geschossflaeche"];
 $grf=$rowg["grundflaeche"];
 $ura=$rowg["umbauterraum"];
@@ -204,13 +206,15 @@ $resl = pg_execute($con, "", $v);
 if (!$resl) {
 	echo "\n<p class='err'>Fehler bei Lage mit HsNr.</p>";
 	if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".$sqll."<br>$1 = gml_id = '".$gmlid."'</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 $zhsnr=0;
 while($rowl = pg_fetch_assoc($resl)) { // LOOP: Lagezeilen
 	$zhsnr++;
 	$ltyp=$rowl["ltyp"]; // Lagezeilen-Typ
 	$skey=$rowl["lage"]; // Str.-Schluessel
-	$snam=htmlentities($rowl["bezeichnung"], ENT_QUOTES, "UTF-8"); // -Name
+	$bezeichnungValue = $rowl["bezeichnung"] ?? '';
+	$snam = htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8"); // -Name
 	$hsnr=$rowl["hausnummer"];
 	$hlfd=$rowl["laufendenummer"];
 	$gemeinde=$rowl["gemeinde"];
@@ -326,11 +330,14 @@ if ($wgf != "" OR $allefelder) { // ... ist ein Array
 		if (!$resw) {
 			echo "\n<p class='err'>Fehler bei Geb&auml;ude - weitere Funktion.</p>";
 			if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".$sqlw."<br>$1 = Werteliste = '".$wgf."'</p>";}
+			die('<p class="stop1">Abbruch</p></body>');
 		}
 		$zw=0;
 		while($roww = pg_fetch_assoc($resw)) { // LOOP Funktion
 			if ($zw > 0) {echo "<br>";}
-			echo DsKy($roww["wert"], 'Geb&auml;udefunktionen-*')."<span title='".$roww["dokumentation"]."'>".$roww["beschreibung"]."</span>";
+			$rowwDokumentationValue = $roww["dokumentation"] ?? '';
+            $rowwBeschreibungValue = $roww["beschreibung"] ?? '';
+			echo DsKy($roww["wert"], 'Geb&auml;udefunktionen-*')."<span title='".$rowwDokumentationValue."'>".$rowwBeschreibungValue."</span>";
 			$zw++;
 	   }
 	   pg_free_result($resw);
@@ -422,8 +429,9 @@ $v = array($gmlid);
 $rese = pg_prepare($con, "", $sqle);
 $rese = pg_execute($con, "", $v);
 if (!$rese) {
-	echo "\n<p class='err'>Fehler bei Datenerhebung.<br>".pg_last_error()."</p>";
+	echo "\n<p class='err'>Fehler bei Datenerhebung.<br>".pg_last_error($con)."</p>";
 	if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".$sqle."<br>$1 = gml_id = '".$gmlid."'</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 while($rowe = pg_fetch_assoc($rese)) { // Schleife weil array-Feld, meist aber leer
 	$erheb =$rowe["wert"];
@@ -447,7 +455,7 @@ while($rowe = pg_fetch_assoc($rese)) { // Schleife weil array-Feld, meist aber l
 echo "\n</table>";
 pg_free_result($rese);
 
-$gfla=$rowg["gebflae"]; // bei Flurstck. gebraucht
+$gfla = $rowg["gebflae"] ?? 0; // bei Flurstck. gebraucht
 pg_free_result($resg);
 
 echo "\n\n<h3><img src='ico/Flurstueck.png' width='16' height='16' alt=''> Flurst&uuml;cke</h3>"
@@ -466,6 +474,7 @@ $resf=pg_execute($con, "", $v);
 if (!$resf) {
 	echo "\n<p class='err'>Fehler bei FS-Verschneidung.</p>";
 	if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".$sqlf."<br>$1 = gml_id = '".$gmlid."'</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 
 echo "\n<hr>\n<table class='geb'>"
@@ -481,7 +490,7 @@ echo "\n<hr>\n<table class='geb'>"
 while($rowf = pg_fetch_assoc($resf)) {
 	$fgml=$rowf["gml_id"];
 	$drin=$rowf["drin"];
-	$schni=$rowf["schnittflae"];
+	$schni = $rowf["schnittflae"] ?? 0;
 	$flur= $rowf["flurnummer"];
 	$fskenn=$rowf["zaehler"];
 	if ($rowf["nenner"] != "") { $fskenn.="/".$rowf["nenner"];}

@@ -69,18 +69,18 @@ $cntget = extract($_GET);	// Parameter in Variable umwandeln
 
 // strikte Validierung aller Parameter
 if (isset($gmlid)) {
-	if (!preg_match('#^[0-9A-Za-z]{16}$#', $gmlid)) {die("Eingabefehler gmlid");}
+	if (!is_string($gmlid ?? '') || !preg_match('#^[0-9A-Za-z]{16}$#', $gmlid ?? '')) {die("Eingabefehler gmlid");}
 } else {
 	die("Fehlender Parameter");
 }
 if (isset($gkz)) {
-	if (!preg_match('#^[0-9]{3}$#', $gkz)) {die("Eingabefehler gkz");}
+	if (!is_string($gkz ?? '') || !preg_match('#^[0-9]{3}$#', $gkz ?? '')) {die("Eingabefehler gkz");}
 } else {
 	die("Fehlender Parameter");
 }
-if (!preg_match('#^[j|n]{0,1}$#', $showkey)) {die ("Eingabefehler showkey");}
+if (!is_string($showkey ?? '') || !preg_match('#^[j|n]{0,1}$#', $showkey ?? '')) {die ("Eingabefehler showkey");}
 if ($showkey === "j") {$showkey=true;} else {$showkey=false;}
-if (!preg_match('#^j{0,1}$#', $nodebug)) {die("Eingabefehler nodebug");}
+if (!is_string($nodebug ?? '') || !preg_match('#^j{0,1}$#', $nodebug ?? '')) {die("Eingabefehler nodebug");}
 
 include "alkis_conf_location.php";
 include "alkisfkt.php";
@@ -102,7 +102,7 @@ $erlaubnis = darf_ich(); if ($erlaubnis === 0) { die('<p class="stop1">Abbruch</
 $dbg=$debug;
 if ($nodebug === "j") {$dbg=0;} 
 $con = pg_connect($dbconn." options='--application_name=ALKIS-Auskunft_alkisgebaeudenw.php'");
-if (!$con) echo "\n<p class='err'>Fehler beim Verbinden der DB</p>";
+if (!$con) {echo "\n<p class='err'>Fehler beim Verbinden der DB</p>"; die('<p class="stop1">Abbruch</p></body>');}
 
 // Flurstück
 $sqlf ="SELECT f.flurnummer, f.zaehler, f.nenner, f.amtlicheflaeche, g.gemarkungsnummer, g.bezeichnung 
@@ -114,7 +114,8 @@ $resf=pg_execute($con, "", $v);
 if (!$resf) {
 	echo "\n<p class='err'>Fehler bei Flurst&uuml;cksdaten.</p>";
 	if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".str_replace("$1","'".$gmlid."'",$sqlf)."'</p>";}
-	if ($dbg > 1) {echo "<p class='dbg'>Fehler:".pg_result_error($resf)."</p>";}
+	if ($dbg > 1) {echo "<p class='dbg'>Fehler:".pg_last_error($con)."</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 
 if ($dbg > 0) {
@@ -125,7 +126,8 @@ if ($dbg > 0) {
 	}
 }
 if ($rowf = pg_fetch_assoc($resf)) {
-	$gemkname=htmlentities($rowf["bezeichnung"], ENT_QUOTES, "UTF-8");
+	$bezeichnungValue = $rowf["bezeichnung"] ?? '';
+	$gemkname = htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8");
 	$gmkgnr=$rowf["gemarkungsnummer"];
 	$flurnummer=$rowf["flurnummer"];
 	$flstnummer=$rowf["zaehler"];
@@ -133,7 +135,7 @@ if ($rowf = pg_fetch_assoc($resf)) {
 	if ($nenner > 0) { // BruchNr
 		$flstnummer.="/".$nenner;
 	} 
-	$flstflaeche = $rowf["amtlicheflaeche"] ;
+	$flstflaeche = $rowf["amtlicheflaeche"] ?? 0;
 } else {
 	echo "\n<p class='err'>Fehler! Kein Treffer fuer gml_id=".$gmlid."</p>";
 }
@@ -192,7 +194,8 @@ $resg=pg_execute($con, "", $v);
 if (!$resg) {
 	echo "\n<p class='err'>Fehler bei Geb&auml;ude-Verschneidung.</p>";
 	if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".str_replace("$1","'".$gmlid."'",$sqlg)."'</p>";}
-	if ($dbg > 1) {echo "<p class='dbg'>Fehler:".pg_result_error($resg)."</p>";}
+	if ($dbg > 1) {echo "<p class='dbg'>Fehler:".pg_last_error($con)."</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 $gebnr=0;
 $gebflsum=0;
@@ -207,15 +210,20 @@ while($rowg = pg_fetch_assoc($resg)) {
 		$gnam=trim(trim($rowg["name"], "{}"), '"'); // Gebäude-Name ist ein Array in der DB: '{"A","B"}'
 	}
 	// Mehrfachbelegung nur theoretisch. Entklammern reicht. Mal mit und mal ohne "" drum!?
-	$gfktk=htmlentities($rowg["gebaeudefunktion"], ENT_QUOTES, "UTF-8");  // Geb.-Funktion Key
-	$gfktv=htmlentities($rowg["bezeichner"], ENT_QUOTES, "UTF-8"); // -Value
-	$gfktd=htmlentities($rowg["gfktd"], ENT_QUOTES, "UTF-8"); // -Description
+	$gebaeudefunktionValue = $rowg["gebaeudefunktion"] ?? '';
+	$bezeichnerValue = $rowg["bezeichner"] ?? '';
+	$gfktdValue = $rowg["gfktd"] ?? '';
+	$gfktk = htmlentities($gebaeudefunktionValue, ENT_QUOTES, "UTF-8");  // Geb.-Funktion Key
+	$gfktv = htmlentities($bezeichnerValue, ENT_QUOTES, "UTF-8"); // -Value
+	$gfktd = htmlentities($gfktdValue, ENT_QUOTES, "UTF-8"); // -Description
 
 	$gbauw=$rowg["bauweise"];
-	$gbauwb=htmlentities($rowg["bauweise_beschreibung"], ENT_QUOTES, "UTF-8");
+	$bauweiseBeschreibungValue = $rowg["bauweise_beschreibung"] ?? '';
+	$gbauwb = htmlentities($bauweiseBeschreibungValue, ENT_QUOTES, "UTF-8");
 
 	$gzus=$rowg["zustand"];
-	$gzustand=htmlentities($rowg["bzustand"], ENT_QUOTES, "UTF-8");
+	$bzustandValue = $rowg["bzustand"] ?? '';
+	$gzustand = htmlentities($bzustandValue, ENT_QUOTES, "UTF-8");
 
 	// 3 Fälle unterscheiden:
 	if ($rowg["drin"] === "t") { // Gebäude liegt komplett in Flurstück
@@ -273,12 +281,14 @@ while($rowg = pg_fetch_assoc($resg)) {
 		if (!$resl) {
 			echo "\n<p class='err'>Fehler bei Lage mit HsNr.</p>";
 			if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".str_replace("$1","'".$gmlid."'",$sqll)."'</p>";}
-			if ($dbg > 1) {echo "<p class='dbg'>Fehler:".pg_result_error($resl)."</p>";}
+			if ($dbg > 1) {echo "<p class='dbg'>Fehler:".pg_last_error($con)."</p>";}
+			die('<p class="stop1">Abbruch</p></body>');
 		}
 		while($rowl = pg_fetch_assoc($resl)) { // LOOP: Lagezeilen
 			$ltyp=$rowl["ltyp"]; // Lagezeilen-Typ
 			$skey=$rowl["lage"]; // Str.-Schluessel
-			$snam=htmlentities($rowl["bezeichnung"], ENT_QUOTES, "UTF-8"); //-Name
+			$bezeichnungValue = $rowl["bezeichnung"] ?? '';
+			$snam = htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8"); //-Name
 			$hsnr=$rowl["hausnummer"];
 			$hlfd=$rowl["laufendenummer"];
 			$gmllag=$rowl["lgml"];
@@ -454,26 +464,25 @@ $gwbwtyp=0; // Gruppen-Wechsel Bauwerks-Typ
 if (!$resb) {
 	echo "\n<p class='err'>Fehler bei Bauwerke-Verschneidung.</p>";
 	if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".str_replace("$1","'".$gmlid."'",$sqlb)."</p>";}
-	if ($dbg > 1) {echo "<p class='dbg'>Fehler:".pg_result_error($resb)."</p>";}
+	if ($dbg > 1) {echo "<p class='dbg'>Fehler:".pg_last_error($con)."</p>";}
 } else {
 	while($rowb = pg_fetch_assoc($resb)) {
 		$baunr++;
 		$btyp=$rowb["bwtyp"]; // Tabelle
 		$bgml=$rowb["gml_id"];
 		$bauflsum=$bauflsum + $rowb["schnittflae"];
-		if (is_null($rowb["bezeichnung"])) {
-			$bbez="";
-		} else {
-			$bbez=htmlentities($rowb["bezeichnung"], ENT_QUOTES, "UTF-8");
-		}
-		$bfktk=htmlentities($rowb["bauwerksfunktion"], ENT_QUOTES, "UTF-8");
-		$bfktv=htmlentities($rowb["beschreibung"], ENT_QUOTES, "UTF-8");
-		$bfktd=htmlentities($rowb["dokumentation"], ENT_QUOTES, "UTF-8"); 
-		if (is_null($rowb["name"])) {
-			$bnam="";
-		} else {
-			$bnam=htmlentities($rowb["name"], ENT_QUOTES, "UTF-8");
-		}
+		$bezeichnungValue = $rowb["bezeichnung"] ?? '';
+		$bbez = htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8");
+
+		$bauwerksfunktionValue = $rowb["bauwerksfunktion"] ?? '';
+		$beschreibungValue = $rowb["beschreibung"] ?? '';
+		$dokumentationValue = $rowb["dokumentation"] ?? '';
+		$bfktk = htmlentities($bauwerksfunktionValue, ENT_QUOTES, "UTF-8");
+		$bfktv = htmlentities($beschreibungValue, ENT_QUOTES, "UTF-8");
+		$bfktd = htmlentities($dokumentationValue, ENT_QUOTES, "UTF-8");
+
+		$nameValue = $rowb["name"] ?? '';
+		$bnam = htmlentities($nameValue, ENT_QUOTES, "UTF-8");
 		$bgeb=$rowb["gehoertzu"];
 		$drin=$rowb["drin"];
 		$bgeotyp=$rowb["bgeotyp"];

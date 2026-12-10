@@ -26,7 +26,7 @@ ini_set("session.cookie_httponly", 1);
 session_start();
 $cntget = extract($_GET);
 if (isset($gkz)) {
-	if (!preg_match('#^[0-9]{3}$#', $gkz)) {die("Eingabefehler gkz");}
+	if (!is_string($gkz ?? '') || !preg_match('#^[0-9]{3}$#', $gkz ?? '')) {die("Eingabefehler gkz");}
 } else {
 	die("Fehlender Parameter");
 }
@@ -50,7 +50,7 @@ END;
 $erlaubnis = darf_ich(); if ($erlaubnis === 0) { die('<p class="stop1">Abbruch</p></body>'); }
 $dbg=$debug;
 $con = pg_connect($dbconn." options='--application_name=ALKIS-Auskunft_alkisausk.php'");
-if (!$con) {echo "<br>Fehler beim Verbinden der DB.\n<br>";}
+if (!$con) {echo "<br>Fehler beim Verbinden der DB.\n<br>"; die('<p class="stop1">Abbruch</p></body>');}
 
 // F L U R S T Ü C K 
 $sql ="SELECT f.flurnummer, f.zaehler, f.nenner, f.amtlicheflaeche, g.gemarkungsnummer, g.bezeichnung, f.gemeindezugehoerigkeit_regierungsbezirk, f.gemeindezugehoerigkeit_kreis, f.gemeindezugehoerigkeit_gemeinde
@@ -63,17 +63,19 @@ $res = pg_execute($con, "", $v);
 if (!$res) {
 	echo "\n<p class='err'>Fehler bei Flurstuecksdaten.</p>";
 	if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".$sql."<br>$1 = gml_id = '".$gmlid."'</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 
 if ($row = pg_fetch_array($res)) {
-	$gemkname=htmlentities($row["bezeichnung"], ENT_QUOTES, "UTF-8");
+	$bezeichnungValue = $row["bezeichnung"] ?? '';
+	$gemkname = htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8");
 	$gmkgnr=$row["gemarkungsnummer"];
 	$flurnummer=$row["flurnummer"];
 	$flstnummer=$row["zaehler"];
 	$nenner=$row["nenner"];
 	if ($nenner > 0) $flstnummer.="/".$nenner; // BruchNr
-	$flae=$row["amtlicheflaeche"];
-	$flae=number_format($flae,0,",",".") . " m&#178;";
+	$flaeValue = $row["amtlicheflaeche"] ?? 0;
+	$flae=number_format($flaeValue,0,",",".") . " m&#178;";
 	$fsreg=$row["gemeindezugehoerigkeit_regierungsbezirk"]; // Filter Zuständigkeit
 	$fskrs=$row["gemeindezugehoerigkeit_kreis"];
 	$fsgem=$row["gemeindezugehoerigkeit_gemeinde"];
@@ -152,10 +154,12 @@ $res = pg_execute($con, "", $v);
 if (!$res) {
 	echo "\n<p class='err'>Fehler bei Lagebezeichnung mit Hausnummer.</p>";
 	if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".$sql."<br>$1 = gml_id = '".$gmlid."'</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 $j=0;
 while($row = pg_fetch_array($res)) {
-	$sname = htmlentities($row["bezeichnung"], ENT_QUOTES, "UTF-8"); // Str.-Name
+	$bezeichnungValue = $row["bezeichnung"] ?? '';
+	$sname = htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8"); // Str.-Name
 	echo "\n<tr>\n\t"
 		."\n\t<td class='lr'>".$sname."&nbsp;".$row["hausnummer"]."</td>"
 		."\n\t<td>\n\t\t<p class='nwlink noprint'>"
@@ -192,6 +196,7 @@ $resg = pg_execute($con, "", $v);
 if (!$resg) {
 	echo "\n<p class='err'>Keine Buchungen.</p>";
 	if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".$sql."<br>$1 = gml_id = '".$gmlid."'</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 
 $j=0; // Z.Blatt

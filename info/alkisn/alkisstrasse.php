@@ -23,18 +23,18 @@ $cntget = extract($_GET); // Parameter in Variable umwandeln
 
 // strikte Validierung aller Parameter
 if (isset($gmlid)) {
-	if (!preg_match('#^[0-9A-Za-z]{16}$#', $gmlid)) {die("Eingabefehler gmlid");}
+	if (!is_string($gmlid ?? '') || !preg_match('#^[0-9A-Za-z]{16}$#', $gmlid ?? '')) {die("Eingabefehler gmlid");}
 } else {
 	die("Fehlender Parameter");
 }
 if (isset($gkz)) {
-	if (!preg_match('#^[0-9]{3}$#', $gkz)) {die("Eingabefehler gkz");}
+	if (!is_string($gkz ?? '') || !preg_match('#^[0-9]{3}$#', $gkz ?? '')) {die("Eingabefehler gkz");}
 } else {
 	die("Fehlender Parameter");
 }
-if (!preg_match('#^[j|n]{0,1}$#', $showkey)) {die ("Eingabefehler showkey");}
+if (!is_string($showkey ?? '') || !preg_match('#^[j|n]{0,1}$#', $showkey ?? '')) {die ("Eingabefehler showkey");}
 if ($showkey === "j") {$showkey=true;} else {$showkey=false;}
-if (!preg_match('#^j{0,1}$#', $nodebug)) {die("Eingabefehler nodebug");}
+if (!is_string($nodebug ?? '') || !preg_match('#^j{0,1}$#', $nodebug ?? '')) {die("Eingabefehler nodebug");}
 
 include "alkis_conf_location.php";
 include "alkisfkt.php";
@@ -60,7 +60,7 @@ $dbg=$debug; // CONF in Arbeits-Variable
 if ($nodebug === "j") {$dbg=0;} 
 
 $con = pg_connect($dbconn." options='--application_name=ALKIS-Auskunft_alkisstrasse.php'");
-if (!$con) echo "\n<p class='err'>Fehler beim Verbinden der DB</p>";
+if (!$con) {echo "\n<p class='err'>Fehler beim Verbinden der DB</p>"; die('<p class="stop1">Abbruch</p></body>');}
 
 $sql ="SELECT s.land, s.regierungsbezirk, s.kreis, s.gemeinde, s.lage, s.bezeichnung AS snam, 
 b.bezeichnung AS bnam, r.bezeichnung AS rnam, k.bezeichnung AS knam, g.bezeichnung AS gnam, o.gml_id AS ogml 
@@ -78,6 +78,7 @@ $res=pg_execute($con, "", $v);
 if (!$res) {
 	echo "\n<p class='err'>Fehler bei Lagebezeichnungskatalogeintrag.</p>";
 	if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmlid."'", $sql), ENT_QUOTES, "UTF-8")."</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 if ($dbg > 0) {
 	$zeianz=pg_num_rows($res);
@@ -158,6 +159,7 @@ $resf=pg_execute($con, "", $v);
 if (!$resf) {
 	echo "\n<p class='err'>Fehler bei Flurst&uuml;ck.</p>";
 	if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmlid."'", $sql), ENT_QUOTES, "UTF-8")."</p>";}	
+	die('<p class="stop1">Abbruch</p></body>');
 }
 
 echo "\n<table class='fs'>"
@@ -177,10 +179,12 @@ $cnths=0; // Count Haus-Lagebez.
 $zpaar=false; // Zeilen-Farbwechsel
 while($rowf = pg_fetch_assoc($resf)) {
 	$gmkg=$rowf["bezeichnung"];
-	$flur=str_pad($rowf["flurnummer"], 3, "0", STR_PAD_LEFT);
+	$flurnummerValue = $rowf["flurnummer"] ?? '';
+	$flur=str_pad($flurnummerValue, 3, "0", STR_PAD_LEFT);
 	$fskenn=$rowf["zaehler"]; // Bruchnummer
 	if ($rowf["nenner"] != "") {$fskenn.="/".$rowf["nenner"];}
-	$flae=number_format($rowf["amtlicheflaeche"],0,",",".") . " m&#178;";
+	$amtlicheflaecheValue = $rowf["amtlicheflaeche"] ?? 0;
+	$flae=number_format($amtlicheflaecheValue,0,",",".") . " m&#178;";
 	$lgml=$rowf["lgml"]; // ID von "Lage Mit/Ohne"
 	$ltyp=$rowf["ltyp"]; // mit/ohne HsNr
 

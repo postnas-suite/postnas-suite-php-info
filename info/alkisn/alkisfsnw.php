@@ -64,25 +64,25 @@ $cntget = extract($_GET); // alle Parameter in Variable umwandeln
 
 // strikte Validierung aller Parameter
 if (isset($gmlid)) {
-	if (!preg_match('#^[0-9A-Za-z]{16}$#', $gmlid)) {die("Eingabefehler gmlid");}
+	if (!is_string($gmlid ?? '') || !preg_match('#^[0-9A-Za-z]{16}$#', $gmlid ?? '')) {die("Eingabefehler gmlid");}
 	$fskennz='';
 } else { // Alternativ
 	$gmlid='';
 	if (isset($fskennz)) {
-		if (!preg_match('#^[0-9\-_/]{8,20}$#', $fskennz)) {die ("Eingabefehler fskennz");}
+		if (!is_string($fskennz ?? '') || !preg_match('#^[0-9\-_/]{8,20}$#', $fskennz ?? '')) {die ("Eingabefehler fskennz");}
 	} else {
 		die("Fehlender Parameter");
 	}
 }
 if (isset($gkz)) {
-	if (!preg_match('#^[0-9]{3}$#', $gkz)) {die("Eingabefehler gkz");}
+	if (!is_string($gkz ?? '') || !preg_match('#^[0-9]{3}$#', $gkz ?? '')) {die("Eingabefehler gkz");}
 } else {
 	die("Fehlender Parameter");
 }
-if (!preg_match('#^[j|n]{0,1}$#', $eig)) {die("Eingabefehler eig");}
-if (!preg_match('#^[j|n]{0,1}$#', $showkey)) {die ("Eingabefehler showkey");}
+if (!is_string($eig ?? '') || !preg_match('#^[j|n]{0,1}$#', $eig ?? '')) {die("Eingabefehler eig");}
+if (!is_string($showkey ?? '') || !preg_match('#^[j|n]{0,1}$#', $showkey ?? '')) {die ("Eingabefehler showkey");}
 if ($showkey === "j") {$showkey=true;} else {$showkey=false;} // "j"/"n" als bool, ist praktischer, oft gebraucht
-if (!preg_match('#^j{0,1}$#', $nodebug)) {die("Eingabefehler nodebug");}
+if (!is_string($nodebug ?? '') || !preg_match('#^j{0,1}$#', $nodebug ?? '')) {die("Eingabefehler nodebug");}
 
 include "alkis_conf_location.php";
 include "alkisfkt.php";
@@ -108,7 +108,7 @@ $dbg=$debug;
 if ($nodebug === "j") {$dbg=0;} 
 
 $con = pg_connect($dbconn." options='--application_name=ALKIS-Auskunft_alkisfsnw.php'");
-if (!$con) echo "\n<p class='err'>Fehler beim Verbinden der DB</p>";
+if (!$con) {echo "\n<p class='err'>Fehler beim Verbinden der DB</p>"; die('<p class="stop1">Abbruch</p></body>');}
 
 // Ein Flurstücks-Kennzeichen im DB-Format wurde alternativ zur gml_id übermittelt
 if ($fskennz != '') {
@@ -117,6 +117,7 @@ if ($fskennz != '') {
 	$v=array(fskenn_dbformat($fskennz));
 	$res = pg_prepare($con, "", $sql);
 	$res = pg_execute($con, "", $v);
+	if (!$res) {echo "\n<p class='err'>Fehler bei Suche nach Flurst&uuml;ckskennzeichen.</p>"; die('<p class="stop1">Abbruch</p></body>');}
 	if ($row = pg_fetch_assoc($res)) {
 		$gmlid=$row["gml_id"];
 	} else {
@@ -144,6 +145,7 @@ $res = pg_execute($con, "", $v);
 if (!$res) {
 	echo "\n<p class='err'>Fehler bei Flurstuecksdaten</p>";
 	if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".htmlentities(str_replace("$1","'".$gmlid."'",$sql), ENT_QUOTES, "UTF-8")."</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 if ($dbg > 0) {
 	$zeianz=pg_num_rows($res);
@@ -153,14 +155,18 @@ if ($dbg > 0) {
 	}
 }
 if ($row = pg_fetch_assoc($res)) {
-	$gemkname=htmlentities($row["bezeichnung"], ENT_QUOTES, "UTF-8");
+	$bezeichnungValue = $row["bezeichnung"] ?? '';
+	$gemkname = htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8");
 	$gmkgnr=$row["gemarkungsnummer"];
 	$bezirk=$row["gemeindezugehoerigkeit_regierungsbezirk"];
-	$rbez=htmlentities($row["rbez"], ENT_QUOTES, "UTF-8");
+	$rbezValue = $row["rbez"] ?? '';
+	$rbez = htmlentities($rbezValue, ENT_QUOTES, "UTF-8");
 	$kreis=$row["gemeindezugehoerigkeit_kreis"];
-	$kbez=htmlentities($row["kbez"], ENT_QUOTES, "UTF-8");
+	$kbezValue = $row["kbez"] ?? '';
+	$kbez = htmlentities($kbezValue, ENT_QUOTES, "UTF-8");
 	$gemeinde=$row["gemeindezugehoerigkeit_gemeinde"];
-	$mbez=htmlentities($row["mbez"], ENT_QUOTES, "UTF-8");
+	$mbezValue = $row["mbez"] ?? '';
+	$mbez = htmlentities($mbezValue, ENT_QUOTES, "UTF-8");
 	$flurnummer=$row["flurnummer"];
 	$zaehler=$row["zaehler"];
 	$nenner=$row["nenner"];
@@ -170,9 +176,9 @@ if ($row = pg_fetch_assoc($res)) {
 	} else {
 		$flstnummer.="/".$nenner;
 	} // BruchNr
-	$fsbuchflae=$row["amtlicheflaeche"]; // amtl. Fl. aus DB-Feld
-	$fsgeomflae=$row["fsgeomflae"]; // aus Geometrie ermittelte Fläche
-	$the_Xfactor = $fsbuchflae / $fsgeomflae; // Multiplikator zur Umrechnung geometrische Abschnittsflächen in Buchfläche
+	$fsbuchflae = $row["amtlicheflaeche"] ?? 0; // amtl. Fl. aus DB-Feld
+	$fsgeomflae = $row["fsgeomflae"] ?? 0; // aus Geometrie ermittelte Fläche
+	$the_Xfactor = ($fsgeomflae != 0) ? $fsbuchflae / $fsgeomflae : 0; // Multiplikator zur Umrechnung geometrische Abschnittsflächen in Buchfläche
 	$fsbuchflaed=number_format($fsbuchflae,0,",",".") . " m&#178;"; // Display-Format dazu
 	$fsgeomflaed=number_format($fsgeomflae,0,",",".") . " m&#178;";
 	$gml_buchungsstelle=$row["istgebucht"]; // wird erst im GB-Teil benötigt
@@ -257,14 +263,15 @@ $res = pg_execute($con, "", $v);
 if (!$res) {
 	echo "\n<p class='err'>Fehler bei Lagebezeichnung mit Hausnummer</p>";
 	if ($dbg > 1) {
-		echo "\n<p class='dbg'>Fehler:".pg_last_error()."</p>";
+		echo "\n<p class='dbg'>Fehler:".pg_last_error($con)."</p>";
 		if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".htmlentities(str_replace("$1","'".$gmlid."'",$sql), ENT_QUOTES, "UTF-8")."</p>";}
 	}
 } else {
 	$j=0;
 	$kgmlalt="";
 	while($row = pg_fetch_assoc($res)) {
-		$sname=htmlentities($row["bezeichnung"], ENT_QUOTES, "UTF-8"); // Str.-Name
+		$bezeichnungValue = $row["bezeichnung"] ?? '';
+		$sname = htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8"); // Str.-Name
 		if (substr($sname, strlen($sname) -3, 3) === 'weg') { // Versuch fuer korrekten Satzbau
 			$slink=" am ".$sname;
 		} else {
@@ -313,11 +320,13 @@ $res = pg_execute($con, "", $v);
 if (!$res) {
 	echo "\n<p class='err'>Fehler bei Lagebezeichnung ohne Hausnummer</p>";
 	if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmlid."'", $sql), ENT_QUOTES, "UTF-8")."</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 while($row = pg_fetch_assoc($res)) {
 	$skey=$row["lage"]; // Strassenschl.
 	$lgml=$row["gml_id"]; // Key der Lage
-	$gewann = htmlentities($row["gewann"], ENT_QUOTES, "UTF-8");
+	$gewannValue = $row["gewann"] ?? '';
+	$gewann = htmlentities($gewannValue, ENT_QUOTES, "UTF-8");
 	if ($gewann != '') {
 		echo "\n<tr>"
 			."\n\t<td class='ll' title='unverschl&uuml;sselte Lagebezeichnung'><img src='ico/Lage_Gewanne.png' width='16' height='16' alt=''> Gewanne:</td>" // 1
@@ -329,7 +338,8 @@ while($row = pg_fetch_assoc($res)) {
 			."\n\t\t</p>\n\t</td>"
 		."\n</tr>";
 	} elseif ($skey > 0) {
-		$sname=htmlentities($row["bezeichnung"], ENT_QUOTES, "UTF-8"); // Str.-Name
+		$bezeichnungValue = $row["bezeichnung"] ?? '';
+		$sname = htmlentities($bezeichnungValue, ENT_QUOTES, "UTF-8"); // Str.-Name
 		if (substr($sname, strlen($sname) -3, 3) === 'weg') { // Versuch fuer korrekten Satzbau
 			$slink=" am ".$sname;
 		} else {
@@ -369,17 +379,21 @@ $sql="SELECT trim(both FROM n.nutzsl) AS nutzsl, trim(both FROM n.fl) AS fl, tri
  FROM nutz_21 n JOIN nutz_shl s ON n.nutzsl = s.nutzshl
 WHERE n.flsnr = $1 ORDER BY cast(n.fl AS integer) DESC;";
 // Flurstueckskennzeichen mit Trennzeichen im ALB-Format wie 'llgggg-fff-zzzzz/nnn'
-$fskennzalb=$defland.$gmkgnr."-".str_pad($flurnummer,3,"0",STR_PAD_LEFT)."-".str_pad($zaehler,5,"0",STR_PAD_LEFT)."/".str_pad($nenner,3,"0",STR_PAD_LEFT);
+$flurnummerValue = $flurnummer ?? '';
+$zaehlerValue = $zaehler ?? '';
+$nennerValue = $nenner ?? '';
+$fskennzalb=$defland.$gmkgnr."-".str_pad($flurnummerValue,3,"0",STR_PAD_LEFT)."-".str_pad($zaehlerValue,5,"0",STR_PAD_LEFT)."/".str_pad($nennerValue,3,"0",STR_PAD_LEFT);
 $v = array($fskennzalb);
 $res = pg_prepare($con, "", $sql);
 $res = pg_execute($con, "", $v);
 if (!$res) {
 	echo "\n<p class='err'>Fehler bei Suche tats. Nutzung</p>";
 	if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".htmlentities(str_replace("$1","'".$fskennzalb."'",$sql), ENT_QUOTES, "UTF-8")."'</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 $j=0;
 while($row = pg_fetch_assoc($res)) {
-	$flae=$row["fl"]; // Buchfläche
+	$flae=$row["fl"] ?? 0; // Buchfläche
 	$nutzsl=$row["nutzsl"]; // Schlüssel
 	$nutzung=$row["nutzung"]; // Bezeichnung aus ALB-Tabelle, "fein"
 	echo "\n<tr>\n\t";
@@ -463,7 +477,7 @@ $j=0;
 if(!empty($res) && pg_num_rows($res) > 0) {
 	while ($row = pg_fetch_assoc($res)) {
 		$nutzungsartk = $row['nutzungsartk']; // Key	-
-		$nutzungsartv = $row['nutzungsartv']; // - Value
+		$nutzungsartv = $row['nutzungsartv'] ?? ''; // - Value
 		if (substr($nutzungsartv, 0, 3) === 'Ack') { // A
 			$kbez1="Bodenzahl";
 			$kbez2="Ackerzahl";
@@ -475,7 +489,8 @@ if(!empty($res) && pg_num_rows($res) > 0) {
 		$absbuchflae = $absflae * $the_Xfactor;
 		$klasflae+=$absbuchflae;
 
-		$boedenzahl=ltrim($row['bodenzahl'], '0');
+		$bodenzahlValue = $row['bodenzahl'] ?? '';
+		$boedenzahl=ltrim($bodenzahlValue, '0');
 		if (is_null($row['ackerzahl'])) {
 			$ackerzahl="";
 			$ertragszahl = 0;	
@@ -564,6 +579,7 @@ $res_bodeneuordnung = pg_execute($con, "bodeneuordnung", array($gmlid));
 if (!$res_bodeneuordnung) {
 	echo "\n<p class='err'>Fehler bei Bau-, Raum- oder Bodenordnungsrecht</p>";
 	if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".str_replace("$1", "'".$gmlid."'", $sql_boden)."</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 $sql_str="SELECT gml_id FROM ax_besondereflurstuecksgrenze WHERE endet IS NULL AND 1000 = ANY(artderflurstuecksgrenze) 
 AND ST_touches((SELECT wkb_geometry FROM ax_flurstueck WHERE gml_id = $1 AND endet IS NULL),wkb_geometry);";
@@ -573,6 +589,7 @@ $res_strittigeGrenze = pg_execute($con, "strittigeGrenze", array($gmlid));
 if (!$res_strittigeGrenze) {
 	echo "\n<p class='err'>Fehler bei strittige Grenze</p>";
 	if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".str_replace("$1", "'".$gmlid."'", $sql_str)."</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 if (pg_num_rows($res_bodeneuordnung) > 0 OR pg_num_rows($res_strittigeGrenze) > 0) {
 	echo "\n<tr>"

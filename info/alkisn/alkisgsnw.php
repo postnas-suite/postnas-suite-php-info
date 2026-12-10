@@ -56,6 +56,7 @@ function get_GS_Daten($gmlid, $gskennz) {
 	$sqlgs.="AND b.endet IS NULL AND s.endet IS NULL;";
 	$resgs=pg_prepare($con, "", $sqlgs);
 	$resgs=pg_execute($con, "", $v);
+	if (!$resgs) {echo "\n<p class='err'>Fehler bei Grundst&uuml;cksdaten.</p>"; return "";}
 	if ($rowgs=pg_fetch_assoc($resgs)) {
 		$gmlid=$rowgs["gml_id"];
 		$gsbez=$rowgs["bezirk"];
@@ -88,6 +89,7 @@ function Back2theRoots($gmlid) {
 		$v=array($gd);
 		$res=pg_prepare($con, "", $sql);
 		$res=pg_execute($con, "", $v);
+		if (!$res) {echo "\n<p class='err'>Fehler bei 'dienende Buchung'.</p>"; return $gr;}
 		$zeianz=pg_num_rows($res);
 		if ($zeianz == 0){ // sollte nicht vorkommen, die Buchungsart "Grundstück" ruft dies NICHT auf
 			if ($dbg > 1 ) {echo "\n<p class='err'>Keine 'diendende' Buchung zur Buchung '".$gd."'</p>";}
@@ -108,7 +110,8 @@ function Back2theRoots($gmlid) {
 			."\n\t<td>\n\t\t<p class='nwlink noprint'>";
 			while($row=pg_fetch_assoc($res)) {
 				$gml_d=$row["gml_id"];
-				$bvnr=ltrim($row["laufendenummer"], '0');
+				$laufendenummerValue = $row["laufendenummer"] ?? '';
+				$bvnr=ltrim($laufendenummerValue, '0');
 				echo "\n\t\t\t<a href='alkisgsnw.php?gkz=".$gkz."&amp;gmlid=".$gml_d.LnkStf()
 				."' title='Grundst&uuml;cksnachweis'>Buchung ".$bvnr
 				." <img src='ico/Grundstueck_Link.png' width='16' height='16' alt=''></a><br>";
@@ -128,25 +131,25 @@ $cntget=extract($_GET); // Parameter in Variable
 
 // Validierung
 if (isset($gmlid)) { // gml der Buchungsstelle (Aufruf)
-	if (!preg_match('#^[0-9A-Za-z]{16}$#', $gmlid)) {die("Eingabefehler gmlid");}
+	if (!is_string($gmlid ?? '') || !preg_match('#^[0-9A-Za-z]{16}$#', $gmlid ?? '')) {die("Eingabefehler gmlid");}
 	$gskennz='';
 } else { // Alternativ
 	$gmlid='';
 	if (isset($gskennz)) { // llgggg-bbbbbz-nnnn 
-		if (!preg_match('#^[0-9\-_/]{8,18}$#', $gskennz)) {die ("Eingabefehler gskennz");}
+		if (!is_string($gskennz ?? '') || !preg_match('#^[0-9\-_/]{8,18}$#', $gskennz ?? '')) {die ("Eingabefehler gskennz");}
 	} else {
 		$gskennz='';
 		die("Fehlender Parameter");
 	}
 }
 if (isset($gkz)) {
-	if (!preg_match('#^[0-9]{3}$#', $gkz)) {die("Eingabefehler gkz");}
+	if (!is_string($gkz ?? '') || !preg_match('#^[0-9]{3}$#', $gkz ?? '')) {die("Eingabefehler gkz");}
 } else {
 	die("Fehlender Parameter");
 }
-if (!preg_match('#^[j|n]{0,1}$#', $showkey)) {die ("Eingabefehler showkey");}
+if (!is_string($showkey ?? '') || !preg_match('#^[j|n]{0,1}$#', $showkey ?? '')) {die ("Eingabefehler showkey");}
 if ($showkey === "j") {$showkey=true;} else {$showkey=false;}
-if (!preg_match('#^j{0,1}$#', $nodebug)) {die("Eingabefehler nodebug");}
+if (!is_string($nodebug ?? '') || !preg_match('#^j{0,1}$#', $nodebug ?? '')) {die("Eingabefehler nodebug");}
 
 include "alkis_conf_location.php";
 include "alkisfkt.php";
@@ -171,7 +174,7 @@ $erlaubnis = darf_ich(); if ($erlaubnis === 0) { die('<p class="stop1">Abbruch</
 $dbg=$debug;
 if ($nodebug === "j") {$dbg=0;} 
 $con = pg_connect($dbconn." options='--application_name=ALKIS-Auskunft_alkisgsnw.php'");
-if (!$con) echo "\n<p class='err'>Fehler beim Verbinden der DB</p>";
+if (!$con) {echo "\n<p class='err'>Fehler beim Verbinden der DB</p>"; die('<p class="stop1">Abbruch</p></body>');}
 
 $gml_anfrd=$gmlid;	// ursprüngliche Anforderung aus URL merken
 $gerooted=true;		// Auskunft beginnt mit (dienendem) Grundstück
@@ -213,7 +216,7 @@ if ($gerooted) { // // Buchungsart (aufgeteiltes) Grundstück (nicht Recht an ..
 	$sqlfs.="ORDER BY f.gemarkungsnummer, f.flurnummer, f.zaehler, f.nenner;";
 	$resfs = pg_prepare($con, "", $sqlfs);
 	$resfs = pg_execute($con, "", $v);
-	if (!$resfs) {echo "\n<p class='err'>Fehler bei Flurst&uuml;ck</p>";}
+	if (!$resfs) {echo "\n<p class='err'>Fehler bei Flurst&uuml;ck</p>"; die('<p class="stop1">Abbruch</p></body>');}
 
 	$j=0;
 	$zpaar=false;
@@ -221,7 +224,8 @@ if ($gerooted) { // // Buchungsart (aufgeteiltes) Grundstück (nicht Recht an ..
 		$flur= $rowfs["flurnummer"];
 		$fskenn=$rowfs["zaehler"];
 		if ($rowfs["nenner"] != "") {$fskenn.="/".$rowfs["nenner"];}
-		$flae=number_format($rowfs["amtlicheflaeche"],0,",",".") . " m&#178;";
+		$amtlicheflaecheValue = $rowfs["amtlicheflaeche"] ?? 0;
+		$flae=number_format($amtlicheflaecheValue,0,",",".") . " m&#178;";
 
 		if ($zpaar) {$trclass='paa';} else {$trclass='unp';} // Farbwechsel
 		$zpaar=!$zpaar;

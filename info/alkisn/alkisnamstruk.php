@@ -23,19 +23,19 @@ $cntget = extract($_GET); // Parameter in Variable umwandeln
 
 // strikte Validierung aller Parameter
 if (isset($gmlid)) {
-	if (!preg_match('#^[0-9A-Za-z]{16}$#', $gmlid)) {die("Eingabefehler gmlid");}
+	if (!is_string($gmlid ?? '') || !preg_match('#^[0-9A-Za-z]{16}$#', $gmlid ?? '')) {die("Eingabefehler gmlid");}
 } else {
 	die("Fehlender Parameter");
 }
 if (isset($gkz)) {
-	if (!preg_match('#^[0-9]{3}$#', $gkz)) {die("Eingabefehler gkz");}
+	if (!is_string($gkz ?? '') || !preg_match('#^[0-9]{3}$#', $gkz ?? '')) {die("Eingabefehler gkz");}
 } else {
 	die("Fehlender Parameter");
 }
-if (!preg_match('#^[j|n]{0,1}$#', $showkey)) {die ("Eingabefehler showkey");}
+if (!is_string($showkey ?? '') || !preg_match('#^[j|n]{0,1}$#', $showkey ?? '')) {die ("Eingabefehler showkey");}
 if ($showkey === "j") {$showkey=true;} else {$showkey=false;}
-if (!preg_match('#^[j|n]{0,1}$#', $multiadress)) {die ("Eingabefehler multiadress");}
-if (!preg_match('#^j{0,1}$#', $nodebug)) {die("Eingabefehler nodebug");}
+if (!is_string($multiadress ?? '') || !preg_match('#^[j|n]{0,1}$#', $multiadress ?? '')) {die ("Eingabefehler multiadress");}
+if (!is_string($nodebug ?? '') || !preg_match('#^j{0,1}$#', $nodebug ?? '')) {die("Eingabefehler nodebug");}
 
 require_once("alkis_conf_location.php");
 include("alkisfkt.php");
@@ -63,7 +63,7 @@ if ($nodebug === "j") {$dbg=0;}
 echo "<p class='balken nakennz'>ALKIS Name id=".$gmlid."&nbsp;</p>\n"
 ."\n<h2><img src='ico/Eigentuemer.png' width='16' height='16' alt=''> Person</h2>";
 $con = pg_connect($dbconn." options='--application_name=ALKIS-Auskunft_alkisnamstruk.php'");
-if (!$con) "\n<p class='err'>Fehler beim Verbinden der DB</p>";
+if (!$con) {echo "\n<p class='err'>Fehler beim Verbinden der DB</p>"; die('<p class="stop1">Abbruch</p></body>');}
 
 $sql="SELECT p.nachnameoderfirma, p.anrede, coalesce(p.vorname, '') AS vorn, coalesce(p.geburtsname, '') AS geburts, to_char(cast(p.geburtsdatum AS date),'DD.MM.YYYY') AS geburtsdatum, 
 coalesce(p.namensbestandteil, '') AS nbest, coalesce(p.akademischergrad, '') AS aka, a.beschreibung AS anrv
@@ -76,6 +76,7 @@ $res = pg_execute($con, "", $v);
 if (!$res) {
 	echo "\n<p class='err'>Fehler bei Zugriff auf Namensnummer</p>";
 	if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmlid."'", $sql), ENT_QUOTES, "UTF-8")."</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 if ($dbg > 0) {
 	$zeianz=pg_num_rows($res);
@@ -85,13 +86,18 @@ if ($dbg > 0) {
 	}
 }
 if ($row = pg_fetch_assoc($res)) {
-	$vor=htmlentities($row["vorn"], ENT_QUOTES, "UTF-8");
-	$nam=htmlentities($row["nachnameoderfirma"], ENT_QUOTES, "UTF-8");
-	$geb=htmlentities($row["geburts"], ENT_QUOTES, "UTF-8");
+	$vornValue = $row["vorn"] ?? '';
+	$nachnameoderfirmaValue = $row["nachnameoderfirma"] ?? '';
+	$geburtsValue = $row["geburts"] ?? '';
+	$vor = htmlentities($vornValue, ENT_QUOTES, "UTF-8");
+	$nam = htmlentities($nachnameoderfirmaValue, ENT_QUOTES, "UTF-8");
+	$geb = htmlentities($geburtsValue, ENT_QUOTES, "UTF-8");
 	$anrk=$row["anrede"]; // Key
 	$anr=$row["anrv"]; // Value
-	$nbest=htmlentities($row["nbest"], ENT_QUOTES, "UTF-8");
-	$aka=htmlentities($row["aka"], ENT_QUOTES, "UTF-8");
+	$nbestValue = $row["nbest"] ?? '';
+	$akaValue = $row["aka"] ?? '';
+	$nbest = htmlentities($nbestValue, ENT_QUOTES, "UTF-8");
+	$aka = htmlentities($akaValue, ENT_QUOTES, "UTF-8");
 
 	echo "<table>"
 		."\n\t<tr><td class='nhd'>Anrede:</td><td class='nam'>".DsKy($anrk, '* der Anrede-Kennung').$anr."</td></tr>"
@@ -119,6 +125,7 @@ if ($row = pg_fetch_assoc($res)) {
 	if (!$resa) {
 		echo "\n<p class='err'>Fehler bei Adressen</p>";
 		if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>". str_replace("$1", "'".$gmlid."'", $sqla)."</p>";}
+		die('<p class="stop1">Abbruch</p></body>');
 	}
 
 	$j=0;
@@ -128,11 +135,15 @@ if ($row = pg_fetch_assoc($res)) {
 		if ($multiadress === "j" OR $j === 1) {
 			$gmla=$rowa["gml_id"];
 			$plz=$rowa["plz"];
-			$ort=htmlentities($rowa["ort_post"], ENT_QUOTES, "UTF-8");
-			$str=htmlentities($rowa["strasse"], ENT_QUOTES, "UTF-8");
+			$ortPostValue = $rowa["ort_post"] ?? '';
+			$strasseValue = $rowa["strasse"] ?? '';
+			$ort = htmlentities($ortPostValue, ENT_QUOTES, "UTF-8");
+			$str = htmlentities($strasseValue, ENT_QUOTES, "UTF-8");
 			$hsnr=$rowa["hausnummer"];
-			$land=htmlentities($rowa["bestimmungsland"], ENT_QUOTES, "UTF-8");
-			$anlass=trim($rowa["anlass"], "{}"); // Key
+			$bestimmungslandValue = $rowa["bestimmungsland"] ?? '';
+			$land = htmlentities($bestimmungslandValue, ENT_QUOTES, "UTF-8");
+			$anlassValue = $rowa["anlass"] ?? '';
+			$anlass=trim($anlassValue, "{}"); // Key
 			$anltxt=$rowa["anltxt"]; // Value
 			$datum=$rowa["datum"];
 			echo "<table>\n";
@@ -194,6 +205,7 @@ if ($row = pg_fetch_assoc($res)) {
 		if ($dbg > 2) {
 			echo "\n<p class='err'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmlid."'", $sqlg ), ENT_QUOTES, "UTF-8")."</p>";
 		}
+		die('<p class="stop1">Abbruch</p></body>');
 	}
 	echo "<table class='eig'>"
 	."\n<tr>"

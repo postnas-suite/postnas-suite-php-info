@@ -24,7 +24,8 @@ function fzerleg($fs) {
    ll    fff     nnnn
      gggg   zzzzz    __
 */
-	$fst=rtrim($fs,"_");	
+	$fsValue = $fs ?? '';
+	$fst=rtrim($fsValue,"_");
 	$zer=substr ($fst, 2, 4)."-".ltrim(substr($fst, 6, 3), "0")."-<b>".ltrim(substr($fst, 9, 5),"0");
 	$nenn=ltrim(substr($fst, 14), "0");
 	if ($nenn != "") {$zer.="/".$nenn;}
@@ -38,7 +39,8 @@ function vornach($dbarr) {
 	if ($dbarr == "") {
 		echo "(keine)";
 	} else {
-		$stri=trim($dbarr, "{}");
+		$dbarrValue = $dbarr ?? '';
+		$stri=trim($dbarrValue, "{}");
 		$arr = explode(",",$stri);
 		foreach($arr AS $val){
 			echo "Flurst&uuml;ck <a title=' zur Flurst&uuml;ck Historie' href='".selbstverlinkung()."?gkz=".$gkz."&amp;fskennz=".$val.LnkStf()."'>".fzerleg($val)."</a><br>";
@@ -54,7 +56,7 @@ function gemkg_name($gkey) {
 	$v=array($gkey);
 	$res=pg_prepare($con, "", $sql);
 	$res=pg_execute($con, "", $v);
-	if (!$res) {echo "\n<p class='err'>Fehler bei Gemarkung.</p>";}
+	if (!$res) {echo "\n<p class='err'>Fehler bei Gemarkung.</p>"; return "";}
 	$gmkg="";
 	$zeianz=pg_num_rows($res);
 	if ($zeianz > 1){
@@ -86,6 +88,7 @@ function such_vor_arr($fsk) {
 	if (!$resv) {
 		echo "\n<p class='err'>Fehler bei Vorg&auml;nger-FS.</p>";
 		if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".str_replace("$1", "'".$fsk."'", $sqlv)."</p>";}
+		return;
 	}
 	$zv=0;
 	while($rowv = pg_fetch_assoc($resv)) {
@@ -109,25 +112,25 @@ $cntget = extract($_GET); // alle Parameter in Variable umwandeln
 
 // strikte Validierung aller Parameter
 if (isset($gmlid)) {
-	if (!preg_match('#^[0-9A-Za-z]{16}$#', $gmlid)) {die("Eingabefehler gmlid");}
+	if (!is_string($gmlid ?? '') || !preg_match('#^[0-9A-Za-z]{16}$#', $gmlid ?? '')) {die("Eingabefehler gmlid");}
 	$fskennz='';
 } else { // Alternativ
 	$gmlid='';
 	if (isset($fskennz)) { // llgggg-fff-11111/222 oder z.B.'052647002001910013__' oder '05264700200012______'
-		if (!preg_match('#^[0-9\-_/]{8,20}$#', $fskennz)) {die ("Eingabefehler fskennz");}
+		if (!is_string($fskennz ?? '') || !preg_match('#^[0-9\-_/]{8,20}$#', $fskennz ?? '')) {die ("Eingabefehler fskennz");}
 	} else {
 		$fskennz='';
 		die("Fehlender Parameter");
 	}
 }
 if (isset($gkz)) {
-	if (!preg_match('#^[0-9]{3}$#', $gkz)) {die("Eingabefehler gkz");}
+	if (!is_string($gkz ?? '') || !preg_match('#^[0-9]{3}$#', $gkz ?? '')) {die("Eingabefehler gkz");}
 } else {
 	die("Fehlender Parameter");
 }
-if (!preg_match('#^[j|n]{0,1}$#', $showkey)) {die ("Eingabefehler showkey");}
+if (!is_string($showkey ?? '') || !preg_match('#^[j|n]{0,1}$#', $showkey ?? '')) {die ("Eingabefehler showkey");}
 if ($showkey === "j") {$showkey=true;} else {$showkey=false;} // "j"/"n" als boolean umwandeln, ist praktischer abzufragen, wird oft gebraucht
-if (!preg_match('#^j{0,1}$#', $nodebug)) {die("Eingabefehler nodebug");}
+if (!is_string($nodebug ?? '') || !preg_match('#^j{0,1}$#', $nodebug ?? '')) {die("Eingabefehler nodebug");}
 
 include "alkis_conf_location.php";
 include "alkisfkt.php";
@@ -150,7 +153,7 @@ $dbg=$debug;
 if ($nodebug === "j") {$dbg=0;} 
 
 $con = pg_connect($dbconn." options='--application_name=ALKIS-Auskunft_alkisfshist.php'");
-if (!$con) echo "\n<p class='err'>Fehler beim Verbinden der DB</p>";
+if (!$con) {echo "\n<p class='err'>Fehler beim Verbinden der DB</p>"; die('<p class="stop1">Abbruch</p></body>');}
 
 // Such-Parameter bekommen? Welche?
 if ($gmlid != "") { // Ja, die GML wurde uebergeben
@@ -188,6 +191,7 @@ if ($parmtyp != "") { // einer der beiden erlaubten Fälle
 
 	$resu = pg_prepare($con, "", $sqlu);
 	$resu = pg_execute($con, "", $v);
+	if (!$resu) {echo "\n<p class='err'>Fehler bei Flurst&uuml;cksdaten.</p>"; die('<p class="stop1">Abbruch</p></body>');}
 	if ($rowu = pg_fetch_assoc($resu)) {
 		$ftyp=$rowu["ftyp"];
 		$gmkgnr=$rowu["gemarkungsnummer"];
@@ -197,7 +201,8 @@ if ($parmtyp != "") { // einer der beiden erlaubten Fälle
 		$flstnummer=$zaehler;
 		if ($nenner > 0) {$flstnummer.="/".$nenner;} // BruchNr
 		$fskenn=$rowu["flurstueckskennzeichen"];
-		$flae=number_format($rowu["amtlicheflaeche"],0,",",".") . " m&#178;";
+		$amtlicheflaecheValue = $rowu["amtlicheflaeche"] ?? 0;
+		$flae=number_format($amtlicheflaecheValue,0,",",".") . " m&#178;";
 		$gemkname= gemkg_name($gmkgnr);
 		$vor=$rowu["vor"];
 		$nach=$rowu["nach"];

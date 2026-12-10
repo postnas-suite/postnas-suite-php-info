@@ -30,19 +30,19 @@ $cntget = extract($_GET); // Parameter in Variable umwandeln
 
 // strikte Validierung aller Parameter
 if (isset($gmlid)) {
-	if (!preg_match('#^[0-9A-Za-z]{16}$#', $gmlid)) {die("Eingabefehler gmlid");}
+	if (!is_string($gmlid ?? '') || !preg_match('#^[0-9A-Za-z]{16}$#', $gmlid ?? '')) {die("Eingabefehler gmlid");}
 } else {
 	die("Fehlender Parameter");
 }
 if (isset($gkz)) {
-	if (!preg_match('#^[0-9]{3}$#', $gkz)) {die("Eingabefehler gkz");}
+	if (!is_string($gkz ?? '') || !preg_match('#^[0-9]{3}$#', $gkz ?? '')) {die("Eingabefehler gkz");}
 } else {
 	die("Fehlender Parameter");
 }
-if (!preg_match('#^[j|n]{0,1}$#', $showkey)) {die ("Eingabefehler showkey");}
+if (!is_string($showkey ?? '') || !preg_match('#^[j|n]{0,1}$#', $showkey ?? '')) {die ("Eingabefehler showkey");}
 if ($showkey === "j") {$showkey=true;} else {$showkey=false;}
-if (!preg_match('#^[m|p|o]{1}$#', $ltyp)) {die ("Eingabefehler ltyp");}
-if (!preg_match('#^j{0,1}$#', $nodebug)) {die("Eingabefehler nodebug");}
+if (!is_string($ltyp ?? '') || !preg_match('#^[m|p|o]{1}$#', $ltyp ?? '')) {die ("Eingabefehler ltyp");}
+if (!is_string($nodebug ?? '') || !preg_match('#^j{0,1}$#', $nodebug ?? '')) {die("Eingabefehler nodebug");}
 
 include "alkis_conf_location.php";
 include "alkisfkt.php";
@@ -76,7 +76,7 @@ $dbg=$debug;
 if ($nodebug === "j") {$dbg=0;} 
 
 $con = pg_connect($dbconn." options='--application_name=ALKIS-Auskunft_alkislage.php'");
-if (!$con) echo "\n<p class='err'>Fehler beim Verbinden der DB</p>";
+if (!$con) {echo "\n<p class='err'>Fehler beim Verbinden der DB</p>"; die('<p class="stop1">Abbruch</p></body>');}
 
 // L a g e b e z e i c h n u n g
 $sql ="SELECT s.gml_id AS strgml, s.bezeichnung AS snam, b.bezeichnung AS bnam, r.bezeichnung AS rnam, k.bezeichnung AS knam, g.bezeichnung AS gnam, l.land, l.regierungsbezirk, l.kreis, l.gemeinde, l.lage, ";
@@ -107,6 +107,7 @@ $res = pg_execute($con, "", $v);
 if (!$res) {
 	echo "\n<p class='err'>Fehler bei Lagebezeichnung.</p>";
 	if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmlid."'", $sql), ENT_QUOTES, "UTF-8")."</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 if ($dbg > 0) {
 	$zeianz=pg_num_rows($res);
@@ -264,6 +265,7 @@ if ($ltyp != "p") { // Pseudonummer linkt nur Gebäude
 	if (!$resf) {
 		echo "\n<p class='err'>Fehler bei Flurst&uuml;ck.</p>";
 		if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmlid."'", $sql), ENT_QUOTES, "UTF-8")."</p>";}	
+		die('<p class="stop1">Abbruch</p></body>');
 	}
 	echo "\n<table class='fs'>"
 	."\n<tr>"
@@ -279,10 +281,12 @@ if ($ltyp != "p") { // Pseudonummer linkt nur Gebäude
 	$gwflur="";
 	while($rowf = pg_fetch_assoc($resf)) {
 		$gmkg=$rowf["bezeichnung"];
-		$flur=str_pad($rowf["flurnummer"], 3, "0", STR_PAD_LEFT);
+		$flurnummerValue = $rowf["flurnummer"] ?? '';
+		$flur=str_pad($flurnummerValue, 3, "0", STR_PAD_LEFT);
 		$fskenn=$rowf["zaehler"]; // Bruchnummer
 		if ($rowf["nenner"] != "") {$fskenn.="/".$rowf["nenner"];}
-		$flae=number_format($rowf["amtlicheflaeche"],0,",",".") . " m&#178;";
+		$amtlicheflaecheValue = $rowf["amtlicheflaeche"] ?? 0;
+		$flae=number_format($amtlicheflaecheValue,0,",",".") . " m&#178;";
 
 		if ($zpaar) {$trclass='paa';} else {$trclass='unp';}
 		$zpaar=!$zpaar;
@@ -336,6 +340,7 @@ if ($ltyp != "o") { // nicht bei Gewanne (Ohne HsNr)
 			if (!$res) {
 				echo "\n<p class='err'>Fehler bei Nebengeb&auml;ude.</p>";
 				if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".htmlentities($sql, ENT_QUOTES, "UTF-8")."</p>";} // 7 $-Parameter
+				die('<p class="stop1">Abbruch</p></body>');
 			}
 			$neb=0;
 			while($row = pg_fetch_assoc($res)) {
@@ -354,7 +359,7 @@ if ($ltyp != "o") { // nicht bei Gewanne (Ohne HsNr)
 			$res = pg_prepare($con, "", $sql);
 			$res = pg_execute($con, "", $v);
 
-			if (!$res) {echo "\n<p class='err'>Fehler bei Hauptgeb&auml;ude.<br>".$sql."</p>";}
+			if (!$res) {echo "\n<p class='err'>Fehler bei Hauptgeb&auml;ude.<br>".$sql."</p>"; die('<p class="stop1">Abbruch</p></body>');}
 			$hg=0;
 			while($row = pg_fetch_assoc($res)) {
 				echo "\n\t<a href='".$url.$row["gml_id"].LnkStf()."&amp;ltyp=m'>Haus-Nr ".$pseu."</a>&nbsp;&nbsp;";
@@ -372,6 +377,7 @@ if ($ltyp != "o") { // nicht bei Gewanne (Ohne HsNr)
 			if (!$res) {
 				echo "\n<p class='err'>Fehler bei Nebengeb&auml;ude.</p>";
 				if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".htmlentities($sql, ENT_QUOTES, "UTF-8")."</p>";} // 7 $-Parameter		
+				die('<p class="stop1">Abbruch</p></body>');
 			}
 			$neb=0;
 			while($row = pg_fetch_assoc($res)) {
@@ -408,6 +414,7 @@ if ($ltyp != "o") { // OhneHsNr linkt nur Flurst.
 	if (!$res) {
 		echo "\n<p class='err'>Fehler bei Geb&auml;ude.</p>";
 		if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmlid."'", $sql), ENT_QUOTES, "UTF-8")."</p>";}
+		die('<p class="stop1">Abbruch</p></body>');
 	}
 	echo "\n<table class='geb'>"
 	."\n<tr>"
@@ -422,9 +429,12 @@ if ($ltyp != "o") { // OhneHsNr linkt nur Flurst.
 	while($row = pg_fetch_assoc($res)) {
 		$ggml=$row["gml_id"];
 		$gfla=$row["flaeche"];
-		$ud=htmlentities($row["ud"], ENT_QUOTES, "UTF-8");
-		$hd=htmlentities($row["hd"], ENT_QUOTES, "UTF-8");
-		$zd=htmlentities($row["zd"], ENT_QUOTES, "UTF-8");
+		$udValue = $row["ud"] ?? '';
+		$hdValue = $row["hd"] ?? '';
+		$zdValue = $row["zd"] ?? '';
+		$ud = htmlentities($udValue, ENT_QUOTES, "UTF-8");
+		$hd = htmlentities($hdValue, ENT_QUOTES, "UTF-8");
+		$zd = htmlentities($zdValue, ENT_QUOTES, "UTF-8");
 		echo "\n<tr>"
 		."\n\t<td>".$row["name"]."</td>"
 		."\n\t<td class='fla'>".$gfla." m&#178;</td>"

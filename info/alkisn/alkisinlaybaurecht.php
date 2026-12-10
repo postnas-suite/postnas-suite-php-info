@@ -21,12 +21,12 @@ session_start();
 $cntget = extract($_GET); // Parameter in Variable umwandeln
 // strikte Validierung aller Parameter
 if (isset($gmlid)) {
-	if (!preg_match('#^[0-9A-Za-z]{16}$#', $gmlid)) {die("Eingabefehler gmlid");}
+	if (!is_string($gmlid ?? '') || !preg_match('#^[0-9A-Za-z]{16}$#', $gmlid ?? '')) {die("Eingabefehler gmlid");}
 } else {
 	die("Fehlender Parameter");
 }
 if (isset($gkz)) {
-	if (!preg_match('#^[0-9]{3}$#', $gkz)) {die("Eingabefehler gkz");}
+	if (!is_string($gkz ?? '') || !preg_match('#^[0-9]{3}$#', $gkz ?? '')) {die("Eingabefehler gkz");}
 } else {
 	die("Fehlender Parameter");
 }
@@ -59,7 +59,7 @@ $dbg=$debug;
 
 // Body des Inlay muss in Mapbender-Feature-Info-PopUp passen. Kleiner als 750 aus css.
 $con = pg_connect($dbconn." options='--application_name=ALKIS-Auskunft_alkisinlaybaurecht.php'");
-if (!$con) echo "\n<p class='err'>Fehler beim Verbinden der DB</p>";
+if (!$con) {echo "\n<p class='err'>Fehler beim Verbinden der DB</p>"; die('<p class="stop1">Abbruch</p></body>');}
 
 // Keine Spalten, die eine Berechtigungsprüfung nach Gemeinde ermöglichen:
 $sql ="SELECT r.ogc_fid, r.name, r.stelle, r.bezeichnung AS rechtbez, a.beschreibung AS adfbez, d.bezeichnung AS stellbez, round(st_area(r.wkb_geometry)::numeric,0) AS flae 
@@ -75,6 +75,7 @@ $res = pg_execute($con, "", $v);
 if (!$res) {
 	echo "\n<p class='err'>Fehler bei Baurecht.</p>";
 	if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".str_replace("$1", "'".$gmlid."'", $sql)."</p>";}
+	die('<p class="stop1">Abbruch</p></body>');
 }
 echo "\n<h2><img src='ico/Gericht.png' width='16' height='16' alt=''> Bau-, Raum- oder Bodenordnungsrecht</h2>";
 if ($dbg > 0) {
@@ -107,7 +108,8 @@ if ($row = pg_fetch_assoc($res)) {
 		}
 		echo "\n<tr>"
 			."\n\t<td class='li'>Fl&auml;che:</td>";
-			$flae=number_format($row["flae"],0,",",".")." m&#178;";
+			$flaeValue = $row["flae"] ?? 0;
+			$flae=number_format($flaeValue,0,",",".")." m&#178;";
 			echo "\n\t<td>".$flae."</td>"
 		."\n</tr>"
 	."\n</table>";

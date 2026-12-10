@@ -23,11 +23,12 @@
 function selbstverlinkung() {
 //	Aus der Server-Variable den Pfad entfernen.
 	global $pfadlos_selbstlink;
+	$phpSelfValue = $_SERVER['PHP_SELF'] ?? '';
 	If ($pfadlos_selbstlink === 1) { // Selbstverlinkung ohne Pfad z.B. hinter QWC2 API-Gateway (Umleitung)
-		$mod=strrchr($_SERVER['PHP_SELF'], '/');
+		$mod=strrchr($phpSelfValue, '/');
 		$mod=substr($mod, 1);
 	} else { // normaler Webserver, die Systemvariable ist korrekt
-		$mod=$_SERVER['PHP_SELF'];
+		$mod=$phpSelfValue;
 	}
 	return $mod;
 }
@@ -166,7 +167,8 @@ function DsKy($derKey, $Tipp){
 // Die Option wird gesteuert durch einen Schalter im Seitenfuß.
 // Liefert einen HTML-Text zur Verwendung in einem Echo-Befehl. Zur Verkettung mit Literalen.
 	global $showkey;
-	$Tipp = str_replace("*", "Schl&uuml;ssel", $Tipp); // häufig verwendet
+	$tippValue = $Tipp ?? '';
+	$Tipp = str_replace("*", "Schl&uuml;ssel", $tippValue); // häufig verwendet
 	if ($showkey and $derKey != "") {
 		$html="<span class='key' title='".$Tipp."'>(".$derKey.")&nbsp;</span>";
 	} else {
@@ -185,7 +187,7 @@ function ber_bs_zaehl($gmls) {
 	$v = array($gmls); // GML dienende Buchungs-Stelle
 	$resan = pg_prepare($con, "", $sql);
 	$resan = pg_execute($con, "", $v);
-	if (!$resan) {echo "\n<p class='err'>Fehler bei 'berechtigte Buchungsstellen z&auml;hlen'.</p>";}
+	if (!$resan) {echo "\n<p class='err'>Fehler bei 'berechtigte Buchungsstellen z&auml;hlen'.</p>"; return 0;}
 	$rowan = pg_fetch_assoc($resan);
 	$anz=$rowan["anz"];
 	pg_free_result($resan);
@@ -217,6 +219,7 @@ function buchung_anzg($gmlbs, $eig, $jsfenster, $gml_fs, $trtyp) {
 	if (!$resbs) {
 		echo "\n<p class='err'>Fehler bei 'Buchungsstelle ausgeben'.</p>";
 		if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmlbs."'", $sqlbs), ENT_QUOTES, "UTF-8")."</p>";}
+		return 0;
 	}
 	$gezeigt = 0; // Funktionswert default
 	if ($dbg > 0) {
@@ -238,8 +241,10 @@ function buchung_anzg($gmlbs, $eig, $jsfenster, $gml_fs, $trtyp) {
 			$nrpl=$rowbs["nrpl"]; // Nr im Auft.plan
 			$sond=$rowbs["sond"]; // Beschr. d.Sondereigentums
 			$gbgml=$rowbs["g_gml"]; // GML-ID des Grundbuch-Blattes
-			$blatt=ltrim($rowbs["blatt"], "0");
-			$lfd=ltrim($rowbs["lfd"], "0");
+			$blattValue = $rowbs["blatt"] ?? '';
+			$blatt=ltrim($blattValue, "0");
+			$lfdValue = $rowbs["lfd"] ?? '';
+			$lfd=ltrim($lfdValue, "0");
 			if ($bartkey != $bartgrp) { // Wechsel Buchungsart
 				$barttitle=$rowbs["barttitle"]; // Buchungsart Erklärung
 				switch (true) { // Die Buchungsart einem Typ (Gruppierung) zuweisen
@@ -369,6 +374,7 @@ function ber_bs_anzg($gmls, $eig, $jsfenster, $gml_fs, $gsanfrd) {
 	if (!$resber) {
 		echo "\n<p class='err'>Fehler bei 'berechtigte Buchungsstellen'.</p>";
 		if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".htmlentities(str_replace("$1", "'".$gmls."'", $sql), ENT_QUOTES, "UTF-8")."</p>";}
+		return array();
 	}
 	$an=0;
 	$verfolg=array(); // Ein (zunächst leeres) Array für weitere GML-IDs anlegen
@@ -397,7 +403,8 @@ function ber_bs_anzg($gmls, $eig, $jsfenster, $gml_fs, $gsanfrd) {
 
 function kurz_namnr($lang) {
 // Namensnummer kürzen. Nicht benötigte Stufen der Dezimalklassifikation abschneiden
-	$kurz=str_replace(".00","",$lang); // leere Stufen (nur am Ende)
+	$langValue = $lang ?? '';
+	$kurz=str_replace(".00","",$langValue); // leere Stufen (nur am Ende)
 	$kurz=str_replace("0000","",$kurz); // ganz leer (am Anfang)
 	$kurz=ltrim($kurz, "0"); // führd. Nullen
 	$kurz=str_replace(".0",".",$kurz); // führd. Null jeder Stufe
@@ -441,6 +448,7 @@ function eigentuemer($gmlid, $mitadresse, $jsfenster) {
 	if (!$resn) {
 		echo "\n<p class='err'>Fehler bei Eigent&uuml;mer</p>";
 		if ($dbg > 2) {echo "\n<p class='dbg'>SQL=<br>".str_replace("$1", "'".$gmlid."'", $sqln )."</p>";}
+		return 0;
 	}
 
 	$n=0; // Z.NamNum.
@@ -448,8 +456,10 @@ function eigentuemer($gmlid, $mitadresse, $jsfenster) {
 		$gmlnn=$rown["gml_id"];
 		$namnum=kurz_namnr($rown["lfd"]);
 		$rechtsg=$rown["adr"];
-		$beschr=htmlentities($rown["beschr"], ENT_QUOTES, "UTF-8");
-		$adrv=htmlentities($rown["adrv"], ENT_QUOTES, "UTF-8");
+		$beschrValue = $rown["beschr"] ?? '';
+		$beschr = htmlentities($beschrValue, ENT_QUOTES, "UTF-8");
+		$adrvValue = $rown["adrv"] ?? '';
+		$adrv = htmlentities($adrvValue, ENT_QUOTES, "UTF-8");
 		$eiartkey=$rown["eigentuemerart"]; // Key
 		$eiart=$rown["eiartv"]; // Value
 	//	$anlass=$rown["anlass"];
@@ -525,7 +535,7 @@ function eigentuemer($gmlid, $mitadresse, $jsfenster) {
 				if ($dbg > 2) {echo "\n<p class='err'>SQL=<br>".str_replace("$1", "'".$gmlpers."'", $sqla)."</p>";}
 			}
 			$j=0;
-			while($rowa = pg_fetch_assoc($resa)) {
+			while($resa && ($rowa = pg_fetch_assoc($resa))) {
 				$j++;
 				if ($j === 1) { // erste ("jüngste") Adresse anzeigen
 					$gmla=$rowa["gml_id"];
@@ -533,12 +543,16 @@ function eigentuemer($gmlid, $mitadresse, $jsfenster) {
 					if($plz === 0) {
 						$plz="";
 					} else {
-						$plz=str_pad($plz, 5, "0", STR_PAD_LEFT);
+						$plzValue = $plz ?? '';
+						$plz=str_pad($plzValue, 5, "0", STR_PAD_LEFT);
 					}
-					$ort=htmlentities($rowa["ort_post"], ENT_QUOTES, "UTF-8");
-					$str=htmlentities($rowa["strasse"], ENT_QUOTES, "UTF-8");
+					$ortPostValue = $rowa["ort_post"] ?? '';
+					$ort = htmlentities($ortPostValue, ENT_QUOTES, "UTF-8");
+					$strasseValue = $rowa["strasse"] ?? '';
+					$str = htmlentities($strasseValue, ENT_QUOTES, "UTF-8");
 					$hsnr=$rowa["hausnummer"];
-					$land=htmlentities($rowa["bestimmungsland"], ENT_QUOTES, "UTF-8");
+					$bestimmungslandValue = $rowa["bestimmungsland"] ?? '';
+					$land = htmlentities($bestimmungslandValue, ENT_QUOTES, "UTF-8");
 
 					echo "\n\t<tr>\n\t\t<td class='ll'>&nbsp;</td>\n\t\t<td>&nbsp;</td>"
 					."\n\t\t<td><p class='gadr'>";
@@ -553,7 +567,7 @@ function eigentuemer($gmlid, $mitadresse, $jsfenster) {
 					."\n\t\t<td>&nbsp;</td>\n\t</tr>";
 				}
 			}
-			pg_free_result($resa);
+			if ($resa) {pg_free_result($resa);}
 		}	// 'keine Adresse' kann vorkommen, z.B. "Deutsche Telekom AG"
 
 		if ($zaehler != "") { // Anteil als eigene Tab-Zeile
@@ -584,7 +598,8 @@ function fortfuehrungen($entsteh, $dbzeart, $dbzename) {
 	."\n\t\t<tr>\n\t\t\t<td>Entstehung</td>"
 	."\n\t\t\t<td title='Zeitpunkt der Enstehung'>".$entsteh."</td>\n\t\t</tr>";
 	echo "\n\t<tr>\n\t\t\t<td>";
-	$arrart=explode(",", trim($dbzeart, "{}"));
+	$dbzeartValue = $dbzeart ?? '';
+	$arrart=explode(",", trim($dbzeartValue, "{}"));
 	foreach($arrart AS $artval) { // Eine Zeile für jedes Element von "zeigtaufexternes_art"
 		$artval=trim($artval, '"');
 		$artpos=strpos($artval, '#');
@@ -607,7 +622,10 @@ function fortfuehrungen($entsteh, $dbzeart, $dbzename) {
 					$arttxt=$artval;
 					$artinfo="";
 			}
-			if ($showkey) {echo "<span class='key'><a target='_blank' title='".htmlentities($artinfo, ENT_QUOTES, "UTF-8")."' href='".$artval."'>(".$artkey.")</a></span> ";}
+			if ($showkey) {
+				$artinfoValue = $artinfo ?? '';
+				echo "<span class='key'><a target='_blank' title='".htmlentities($artinfoValue, ENT_QUOTES, "UTF-8")."' href='".$artval."'>(".$artkey.")</a></span> ";
+			}
 			echo $arttxt."<br>";
 		} else {
 			$artpos=strpos($artval, '/');
@@ -619,7 +637,8 @@ function fortfuehrungen($entsteh, $dbzeart, $dbzename) {
 		}
 	}
 	echo "</td>\n\t\t\t<td title='Jahrgang / Fortf&uuml;hrungsnummer - Fortf&uuml;hrungsart'>";
-	$arrname=explode(",", trim($dbzename, "{}")); // Eine Zeile für jedes Element von "zeigtaufexternes_name"
+	$dbzenameValue = $dbzename ?? '';
+	$arrname=explode(",", trim($dbzenameValue, "{}")); // Eine Zeile für jedes Element von "zeigtaufexternes_name"
 	foreach($arrname AS $val) {echo trim($val, '"')."<br>";}
 	echo "</td>\n\t\t</tr>\n\t</table>";
 }
@@ -628,7 +647,8 @@ function fskenn_dbformat($fskennz) {
 // Erzeugt aus dem Bindetrich-getrennten Flurstückskennzeichen "llgggg-fff-nnnn/zz.nn" oder "gggg-ff-nnn/zz" 
 // das ALKIS-DB-interne Format des Flurstückskennzeichens.
 	global $defland;
-	$arr=explode("-", $fskennz, 4); // zerlegen
+	$fskennzValue = $fskennz ?? '';
+	$arr=explode("-", $fskennzValue, 4); // zerlegen
 	$zgemkg=trim($arr[0]);
 	if (strlen($zgemkg) === 20 and !isset($arr[1])) {
 		$fskzdb=$zgemkg; // ist schon Datenbank-Feldformat
